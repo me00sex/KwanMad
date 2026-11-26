@@ -1,0 +1,11 @@
+﻿[package]
+name = "ko-udl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-symbol = { path = "../ko-symbol" }
+ko-token = { path = "../ko-token" }
+toml = "0.8"

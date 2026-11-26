@@ -1,0 +1,15 @@
+// Calculator example — demonstrates KO Lang arithmetic, functions,
+// and type checking.
+fn add(a: Int, b: Int) -> Int {
+    return a + b;
+}
+
+fn half(x: Int) -> Float {
+    return x / 2.0;
+}
+
+fn main() -> Int {
+    print(add(3, 4));
+    print(half(10));
+    return add(1, 2);
+}

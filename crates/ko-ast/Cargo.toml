@@ -1,0 +1,10 @@
+﻿[package]
+name = "ko-ast"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-symbol = { path = "../ko-symbol" }
+ko-span = { path = "../ko-span" }

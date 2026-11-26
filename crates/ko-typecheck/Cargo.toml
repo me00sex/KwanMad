@@ -1,0 +1,18 @@
+[package]
+name = "ko-typecheck"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-symbol = { path = "../ko-symbol" }
+ko-span = { path = "../ko-span" }
+ko-type = { path = "../ko-type" }
+ko-ast = { path = "../ko-ast" }
+
+[dev-dependencies]
+ko-lexer = { path = "../ko-lexer" }
+ko-parser = { path = "../ko-parser" }
+ko-udl = { path = "../ko-udl" }
+ko-source = { path = "../ko-source" }

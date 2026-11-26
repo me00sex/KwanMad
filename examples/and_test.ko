@@ -1,0 +1,8 @@
+fn main() -> Int {
+    let x: Int = 10;
+    let y: Int = 5;
+    if x > 5 and y > 3 {
+        print("OK");
+    }
+    return 0;
+}

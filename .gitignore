@@ -1,0 +1,18 @@
+/target
+**/*.rs.bk
+Cargo.lock.bak
+*.wasm
+*_run.js
+*_demo.html
+*.obj
+*.exe
+dbg.txt
+fib
+while_test
+hello_en
+hello_ko
+test_native
+# 스크래치 스크립트/산출물 — 루트에 두지 않는다
+/scratch/
+/*.ko
+/*.ll

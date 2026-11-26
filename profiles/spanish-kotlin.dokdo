@@ -1,0 +1,64 @@
+[profile]
+name = "SpanishKotlin"
+locale = "es-ES"
+
+[syntax]
+block = "brace"
+function = "kotlin"
+variable = "val"
+return_type = "after"
+indent_based = false
+string_interpolation = true
+terminator = "optional"
+
+[keywords]
+bucle = "loop"
+coincidir = "match"
+como = "as"
+constante = "const"
+continuar = "continue"
+devolver = "return"
+en = "in"
+estructura = "struct"
+falso = "false"
+fun = "function"
+"función" = "function"
+mientras = "while"
+mut = "mut"
+no = "not"
+o = "or"
+para = "for"
+romper = "break"
+si = "if"
+sino = "else"
+usar = "use"
+val = "let"
+var = "let"
+verdadero = "true"
+y = "and"
+
+[types]
+Booleano = "bool"
+Cadena = "string"
+"Carácter" = "char"
+Entero = "int64"
+Int = "int64"
+Real = "float64"
+String = "string"
+"Vacío" = "unit"
+
+[functions]
+absoluto = "abs"
+cadena = "to_string"
+entero = "to_int"
+entrada = "input"
+imprimir = "print"
+imprimir_linea = "println"
+longitud = "len"
+"máximo" = "max"
+"mínimo" = "min"
+
+[operators]
+no = "!"
+o = "||"
+y = "&&"

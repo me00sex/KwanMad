@@ -1,0 +1,54 @@
+[profile]
+name = "VisualBasic"
+locale = "en-US"
+
+[syntax]
+block = "end:function:end function"
+function = "custom:function"
+variable = "custom:dim"
+return_type = "as"
+indent_based = false
+string_interpolation = true
+terminator = "newline"
+
+[keywords]
+and = "and"
+as = "as"
+break = "break"
+class = "class"
+const = "const"
+continue = "continue"
+else = "else"
+false = "false"
+for = "for"
+function = "function"
+if = "if"
+in = "in"
+interface = "interface"
+mod = "mod"
+not = "not"
+or = "or"
+return = "return"
+true = "true"
+while = "while"
+
+[types]
+Boolean = "bool"
+Char = "char"
+Double = "float64"
+Integer = "int32"
+Long = "int64"
+Single = "float32"
+String = "string"
+
+[functions]
+abs = "abs"
+contains = "contains"
+input = "input"
+length = "len"
+max = "max"
+min = "min"
+pow = "pow"
+print = "print"
+println = "println"
+sqrt = "sqrt"

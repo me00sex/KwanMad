@@ -1,0 +1,15 @@
+﻿[package]
+name = "ko-lexer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-source = { path = "../ko-source" }
+ko-span = { path = "../ko-span" }
+ko-symbol = { path = "../ko-symbol" }
+ko-token = { path = "../ko-token" }
+ko-udl = { path = "../ko-udl" }
+unicode-segmentation = "1.11"
+unicode-normalization = "0.1"

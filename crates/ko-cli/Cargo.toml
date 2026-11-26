@@ -1,0 +1,47 @@
+[package]
+name = "ko-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "ko"
+path = "src/main.rs"
+
+[dependencies]
+ko-source = { path = "../ko-source" }
+ko-span = { path = "../ko-span" }
+ko-symbol = { path = "../ko-symbol" }
+ko-token = { path = "../ko-token" }
+ko-lexer = { path = "../ko-lexer" }
+ko-udl = { path = "../ko-udl" }
+ko-ast = { path = "../ko-ast" }
+ko-parser = { path = "../ko-parser" }
+ko-type = { path = "../ko-type" }
+ko-typecheck = { path = "../ko-typecheck" }
+ko-hir = { path = "../ko-hir" }
+ko-mir = { path = "../ko-mir" }
+ko-llvm = { path = "../ko-llvm" }
+ko-lsp = { path = "../ko-lsp" }
+ko-lint = { path = "../ko-lint" }
+ko-fmt = { path = "../ko-fmt" }
+ko-semantic = { path = "../ko-semantic" }
+ko-borrow = { path = "../ko-borrow" }
+ko-bytecode = { path = "../ko-bytecode" }
+ko-vm = { path = "../ko-vm" }
+ko-package = { path = "../ko-package" }
+ko-debug = { path = "../ko-debug" }
+ko-convert = { path = "../ko-convert" }
+clap = { version = "4.5", features = ["derive"] }
+anyhow = "1.0"
+thiserror = "1.0"
+owo-colors = "4.1"
+
+[dependencies.ko-interpreter]
+path = "../ko-interpreter"
+optional = true
+
+[features]
+default = ["interpreter"]
+interpreter = ["dep:ko-interpreter"]

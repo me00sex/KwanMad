@@ -1,0 +1,9 @@
+fn add(a, b):
+    return a + b
+
+fn main() -> Int:
+    x = 10
+    y = 20
+    z = add(x, y)
+    print(z)
+    return 0

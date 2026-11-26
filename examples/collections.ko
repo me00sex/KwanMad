@@ -1,0 +1,17 @@
+// T3 네이티브 종합 검증: 리스트/튜플/음수 인덱스/산술/문자열 값
+fn main() -> Int {
+    let mut xs = [10, 20, 30];
+    xs[1] = 99;
+    print(xs[1]);
+    print(xs[-1]);
+    let m = {1: 100, 2: 200};
+    print(m[1] + m[2]);
+    let ms = {"k": 7};
+    print(ms["k"]);
+    let t = (1, 2, 3);
+    print(t[2]);
+    let nested = [[1, 2], [3, 4]];
+    nested[1][0] = 9;
+    print(nested[1][0]);
+    return 0;
+}

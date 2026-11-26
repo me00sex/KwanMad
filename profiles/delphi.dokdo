@@ -1,0 +1,58 @@
+[profile]
+name = "Delphi"
+locale = "en-US"
+
+[syntax]
+block = "end:begin:end"
+function = "pascal:procedure:function:begin:end"
+variable = "var"
+return_type = "after"
+indent_based = false
+string_interpolation = true
+terminator = "required"
+
+[keywords]
+and = "and"
+as = "as"
+break = "break"
+class = "class"
+const = "const"
+else = "else"
+exit = "return"
+false = "false"
+for = "for"
+function = "function"
+if = "if"
+in = "in"
+interface = "interface"
+mod = "mod"
+not = "not"
+or = "or"
+procedure = "function"
+true = "true"
+var = "let"
+while = "while"
+
+[types]
+Bool = "bool"
+Boolean = "bool"
+Cardinal = "uint32"
+Char = "char"
+Double = "float64"
+Extended = "float64"
+Int64 = "int64"
+Integer = "int32"
+Single = "float32"
+String = "string"
+
+[functions]
+abs = "abs"
+contains = "contains"
+input = "input"
+length = "len"
+max = "max"
+min = "min"
+pow = "pow"
+sqrt = "sqrt"
+write = "print"
+writeln = "println"

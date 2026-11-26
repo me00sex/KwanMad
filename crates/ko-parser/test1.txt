@@ -1,0 +1,9 @@
+﻿    fn parse_match_arm(&mut self) -> MatchArm {
+        let span_start = self.ts.current().span;
+        let pattern = self.parse_pattern();
+        let guard = if self.eat_keyword(KeywordId::WHEN) { Some(self.parse_expr(0)) } else { None };
+        self.expect_token(TokenKind::FatArrow, ParseErrorKind::ExpectedFatArrow);
+        let body = self.parse_expr(0);
+        self.ts.eat_semi();
+        MatchArm { pattern, body, guard, span: span_start.merge(body.span) }
+    }

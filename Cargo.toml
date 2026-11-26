@@ -1,0 +1,57 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/ko-source",
+  "crates/ko-span",
+  "crates/ko-symbol",
+  "crates/ko-token",
+  "crates/ko-lexer",
+  "crates/ko-grammar",
+  "crates/ko-udl",
+  "crates/ko-parser",
+  "crates/ko-ast",
+  "crates/ko-type",
+  "crates/ko-typecheck",
+  "crates/ko-semantic",
+  "crates/ko-hir",
+  "crates/ko-interpreter",
+  "crates/ko-cli",
+  "crates/ko-mir",
+  "crates/ko-runtime",
+  "crates/ko-llvm",
+  "crates/ko-lsp",
+  "crates/ko-borrow",
+  "crates/ko-bytecode",
+  "crates/ko-vm",
+  "crates/ko-fmt",
+  "crates/ko-lint",
+  "crates/ko-debug",
+  "crates/ko-package",
+  "crates/ko-convert",
+  "crates/ko-ffi",
+  "crates/ko-jni",
+  "crates/ko-wasm",
+  "crates/ko-runtime-embedded",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/keelcode/ko-lang"
+
+[workspace.dependencies]
+thiserror = "1.0"
+anyhow = "1.0"
+indexmap = "2.2"
+parking_lot = "0.12"
+unicode-segmentation = "1.11"
+unicode-normalization = "0.1"
+chumsky = "0.10"
+clap = { version = "4.5", features = ["derive"] }
+owo-colors = "4.1"
+serde_json = "1.0"
+toml = "0.8"
+itertools = "0.13"
+smallvec = "1.13"
+rustc-hash = "1.1"

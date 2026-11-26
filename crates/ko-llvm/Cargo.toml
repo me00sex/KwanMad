@@ -1,0 +1,13 @@
+﻿[package]
+name = "ko-llvm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-hir = { path = "../ko-hir" }
+ko-symbol = { path = "../ko-symbol" }
+ko-span = { path = "../ko-span" }
+ko-type = { path = "../ko-type" }
+thiserror = "1.0"

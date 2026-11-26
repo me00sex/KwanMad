@@ -1,0 +1,22 @@
+[package]
+name = "ko-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ko-source = { path = "../ko-source" }
+ko-span = { path = "../ko-span" }
+ko-symbol = { path = "../ko-symbol" }
+ko-token = { path = "../ko-token" }
+ko-lexer = { path = "../ko-lexer" }
+ko-udl = { path = "../ko-udl" }
+ko-parser = { path = "../ko-parser" }
+ko-ast = { path = "../ko-ast" }
+ko-type = { path = "../ko-type" }
+ko-typecheck = { path = "../ko-typecheck" }
+ko-interpreter = { path = "../ko-interpreter" }

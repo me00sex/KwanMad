@@ -1,0 +1,17 @@
+// Test suite demo for `ko test` — functions named test_* are executed.
+// Run with: ko test examples/test_demo.ko
+fn add(a: Int, b: Int) -> Int {
+    return a + b;
+}
+
+fn test_add_works() {
+    assert(add(2, 3) == 5);
+}
+
+fn test_add_negative() {
+    assert(add(-1, 1) == 0);
+}
+
+fn test_add_identity() {
+    assert(add(7, 0) == 7);
+}

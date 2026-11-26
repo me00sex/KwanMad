@@ -1,0 +1,11 @@
+[package]
+name = "ko-convert"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-ast = { path = "../ko-ast" }
+ko-symbol = { path = "../ko-symbol" }
+ko-span = { path = "../ko-span" }

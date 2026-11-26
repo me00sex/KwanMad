@@ -1,0 +1,20 @@
+[package]
+name = "ko-vm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ko-bytecode = { path = "../ko-bytecode" }
+ko-span = { path = "../ko-span" }
+thiserror = "1.0"
+
+[dev-dependencies]
+ko-ast = { path = "../ko-ast" }
+ko-source = { path = "../ko-source" }
+ko-token = { path = "../ko-token" }
+ko-lexer = { path = "../ko-lexer" }
+ko-udl = { path = "../ko-udl" }
+ko-parser = { path = "../ko-parser" }
+ko-symbol = { path = "../ko-symbol" }

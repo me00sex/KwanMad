@@ -1,0 +1,4 @@
+fn main() -> Int {
+    let x: Int = 10 and 5;
+    return 0;
+}

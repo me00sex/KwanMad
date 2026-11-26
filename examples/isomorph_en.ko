@@ -1,0 +1,11 @@
+fn add(a: Int, b: Int) -> Int {
+    return a + b;
+}
+
+fn main() -> Int {
+    let x: Int = 10;
+    let y: Int = 20;
+    let z: Int = add(x, y);
+    print(z);
+    return 0;
+}

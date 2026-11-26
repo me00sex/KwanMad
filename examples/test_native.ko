@@ -1,0 +1,8 @@
+fn main() -> Int {
+    let x: Int = 10;
+    let y: Int = 20;
+    let z: Int = x + y;
+    print("Sum:");
+    print(z);
+    return 0;
+}
