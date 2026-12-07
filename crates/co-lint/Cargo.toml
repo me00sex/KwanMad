@@ -1,0 +1,18 @@
+[package]
+name = "co-lint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-ast = { path = "../co-ast" }
+co-symbol = { path = "../co-symbol" }
+co-span = { path = "../co-span" }
+co-type = { path = "../co-type" }
+co-udl = { path = "../co-udl" }
+
+[dev-dependencies]
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-source = { path = "../co-source" }

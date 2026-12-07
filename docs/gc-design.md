@@ -1,16 +1,16 @@
 # LLVM 네이티브 GC 설계 분석 (미구현 — 구현 전 결정 필요)
 
-> 상태: **설계 분석 완료, 구현 보류**. `ko:alloc`은 현재 malloc 누적만
+> 상태: **설계 분석 완료, 구현 보류**. `co:alloc`은 현재 malloc 누적만
 > 한다(`runtime.rs` 주석 "메모리는 회수하지 않는다 — MVP 한계").
 > 이 문서는 구현 착수 전 반드시 읽어야 할 제약 분석이다.
 
 ## 1. 문제 정의
 
-- 모든 힙 객체(%ko.value 박스, %ko.list/%ko.map/%ko.chan, 문자열
-  데이터, elem 배열, 클로저 캡처, 태스크 상태)는 `ko:alloc` →
+- 모든 힙 객체(%co.value 박스, %co.list/%co.map/%co.chan, 문자열
+  데이터, elem 배열, 클로저 캡처, 태스크 상태)는 `co:alloc` →
   `malloc`로만 할당되고 `free`되지 않는다.
 - 인터프리터는 `Rc`/트리 순회로 자연 회수, VM은 인덱스 핸들 기반
-  mark-sweep(`ko-vm/src/heap.rs`)을 이미 보유 — **LLVM만 누수**.
+  mark-sweep(`co-vm/src/heap.rs`)을 이미 보유 — **LLVM만 누수**.
 - wasm 타깃은 스택 메모리 접근이 없어 보수적 스캔 불가 → 네이티브
   전용 설계가 현실적 출발점.
 
@@ -27,7 +27,7 @@
 | 다른 힙 객체의 필드 | 타입 정보로 추적 가능(§4) |
 | 태스크 상태(힙) | 태스크 리스트를 루트로 seed |
 
-`ko:alloc` 내부에서 GC를 트리거하면, 호출 시점에 callee-saved
+`co:alloc` 내부에서 GC를 트리거하면, 호출 시점에 callee-saved
 레지스터(rbx/rbp/rsi/rdi/r12–r15)에만 존재하는 라이브 힙 포인터를
 스택 스캔이 놓친다 → 조기 free → use-after-free. **실제 위험**:
 LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
@@ -45,16 +45,16 @@ LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
 
 ## 4. 객체 그래프와 타입 정보
 
-- 모든 의미론적 참조는 `%ko.value` 박스(tag 필드) 또는 그 페이로드
+- 모든 의미론적 참조는 `%co.value` 박스(tag 필드) 또는 그 페이로드
   포인터를 통해 흐른다. 태그 → 페이로드 레이아웃 디스패치로 추적
-  가능: 4=str(리프), 5/7=list/tuple(%ko.list→elems 배열 순회),
-  6=map(entries), 8/10=enum, 11=task(%ko.task 필드 순회),
-  13=closure(캡처 배열), 14=channel(%ko.chan→큐 %ko.list),
+  가능: 4=str(리프), 5/7=list/tuple(%co.list→elems 배열 순회),
+  6=map(entries), 8/10=enum, 11=task(%co.task 필드 순회),
+  13=closure(캡처 배열), 14=channel(%co.chan→큐 %co.list),
   15/16=chan_wait/suspend_chan(대기 대상 포인터).
 - 박스가 아닌 원시 포인터가 뮤테이터 alloca에 직접 놓이는 경우
   (예: for-in 이터레이터 내부 상태)도 있으므로 **모든 힙 블록에
-  타입 kind를 헤더에 기록**해야 안전 — `ko:alloc(n)` 호출 지점
-  ~78곳을 `ko:alloc_kind(kind, n)`로 분류하는 작업이 선행 필요
+  타입 kind를 헤더에 기록**해야 안전 — `co:alloc(n)` 호출 지점
+  ~78곳을 `co:alloc_kind(kind, n)`로 분류하는 작업이 선행 필요
   (문자열 버퍼=리프, elems 배열=value 배열, 구조체=전용 kind).
 - 블록 조회: 개별 malloc 블록은 주소→헤더 역추적 불가(내부 포인터).
   보수적 루트는 블록 시작 주소만 포착한다고 가정하지 말고, **블록
@@ -64,9 +64,9 @@ LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
 
 ## 5. 권장 설계 (보수적 mark-sweep, 네이티브 x86_64 우선)
 
-1. **헤더**: `ko:alloc`이 `{size, kind, mark, next}` 32B 헤더를 앞에
+1. **헤더**: `co:alloc`이 `{size, kind, mark, next}` 32B 헤더를 앞에
    두고 payload 반환 — 페이로드 레이아웃 무 변경.
-2. **루트 수집**: `ko:gc_collect()` 내부에서
+2. **루트 수집**: `co:gc_collect()` 내부에서
    a. 현재 SP ~ `main` 프롤로그에서 저장한 스택 상한(`llvm.stacksave`
       또는 인라인 asm) 사이의 모든 정렬 8바이트 워드를 후보로 스캔.
       ptr과 ptrtoint-i64 채널 값 모두 포착됨.
@@ -74,7 +74,7 @@ LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
       16개를 정적 버퍼에 저장 후 동일 스캔 — 타깃별 asm 문법 분기
       (Windows COFF는 Intel, SysV는 AT&T — llc 출력으로 확인 필요).
       미지원 타깃(ARM 등)은 GC 비활성(무한 임계값)으로 문서화.
-3. **트리거**: `ko:alloc`에서 `bytes_allocated > threshold` 시 수집.
+3. **트리거**: `co:alloc`에서 `bytes_allocated > threshold` 시 수집.
    threshold = 직전 생존 바이트 ×2 (최소 1MB) — 표준 성장 정책.
    수집 중 재귀 할당 금지(트레이서는 사전할당 스택/비트맵 사용).
 4. **스윕**: 미마크 블록 `free`, 마크 리셋. 비이동 → 안전.
@@ -85,9 +85,9 @@ LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
 
 - **callee-saved 레지스터**: §2의 핵심 — asm 레지스트리 저장 없이는
   불완전. asm 미지원 타깃은 GC를 끄는 것이 안전한 기본값.
-- **내부 포인터**: elem 배열 내부 원소(%ko.value 인라인)가 루트로
+- **내부 포인터**: elem 배열 내부 원소(%co.value 인라인)가 루트로
   잡힐 때 블록 종류 판별 — kind 태그로 해결(§4).
-- **런타임 내부 포인터**: `ko:map`/`ko:clone_slot` 등 런타임 함수의
+- **런타임 내부 포인터**: `co:map`/`co:clone_slot` 등 런타임 함수의
   SSA 임시값도 스택/레지스터에 존재 — 보수적 스캔이 커버(런타임도
   동일 프레임 규약).
 - **wasm**: 스택 접근 불가 → 보수적 스캔 원천 불가. 대안은 핸들
@@ -99,9 +99,9 @@ LLVM regalloc은 콜을 가로지르는 핫 값을 callee-saved에 유지하는
 
 ## 7. 작업 분해 (착수 시)
 
-1. `ko:alloc_kind` + 헤더 + 블록 레지스트리 + 스윕 골격 (GC 없이
+1. `co:alloc_kind` + 헤더 + 블록 레지스트리 + 스윕 골격 (GC 없이
    할당만 계측) — 관측 가능 지표부터.
-2. `%ko.value` 태그별 트레이서 IR 작성.
+2. `%co.value` 태그별 트레이서 IR 작성.
 3. 스택 범위 캡처 + 스캔 루프.
 4. x86_64 레지스터 저장 asm + 나머지 타깃 GC 비활성.
 5. 임계값 정책 + wasm 문서화 + 회귀 테스트(순환 채널 누수 허용,

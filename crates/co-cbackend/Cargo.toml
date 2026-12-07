@@ -1,0 +1,16 @@
+[package]
+name = "co-cbackend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-ast = { path = "../co-ast" }
+co-symbol = { path = "../co-symbol" }
+
+[dev-dependencies]
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-source = { path = "../co-source" }
+co-udl = { path = "../co-udl" }

@@ -1,0 +1,12 @@
+[package]
+name = "co-borrow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-symbol = { path = "../co-symbol" }
+co-span = { path = "../co-span" }
+co-mir = { path = "../co-mir" }
+co-type = { path = "../co-type" }

@@ -1,0 +1,4 @@
+fn main() -> Int {
+    print("Hello, Co lang!");
+    return 0;
+}

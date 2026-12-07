@@ -1,9 +1,9 @@
-# KO Lang — Async/await 런타임 아키텍처 설계
+# Co lang — Async/await 런타임 아키텍처 설계
 
 상태: 설계안 (미구현). 현재 `async fn`/`await`는 eager MVP — `await x`는 `x`를
 즉시 평가하고 `async fn`은 일반 함수와 동일하게 동작한다
-(`crates/ko-interpreter/src/eval.rs` `Expr::Await` 위임,
-`crates/ko-bytecode/src/compile.rs` 동일, `crates/ko-llvm` 동일).
+(`crates/co-interpreter/src/eval.rs` `Expr::Await` 위임,
+`crates/co-bytecode/src/compile.rs` 동일, `crates/co-llvm` 동일).
 
 ## 1. 목표와 비목표
 
@@ -51,7 +51,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 - **suspend 포인트 = `await` 위치마다 state 번호 부여**. await 대상이
   Future이면 완료될 때까지, 일반 값이면 한 번 yield 후 즉시 재개.
 - **locals/frame**: await를 가로지르는 모든 지역·임시값은 heap frame에
-  spill. frame은 `ko:alloc`(LLVM)/`Rc<RefCell>` 슬롯(interpreter)/
+  spill. frame은 `co:alloc`(LLVM)/`Rc<RefCell>` 슬롯(interpreter)/
   Value::List 슬롯(VM) 등 백엔드 기존 할당 경로 재사용.
 - **재진입**: 스케줄러가 `future.fn(frame, args...)`를 호출. 각 호출은
   "다음 suspend까지 실행" 후 frame.state를 갱신하고 반환값으로
@@ -75,7 +75,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 - 런타임 값: 태그드 박스 `{ tag=FUTURE, fn_ptr, frame_ptr, result_slot }`.
   - 인터프리터: `Value::Future(Rc<RefCell<FutureState>>)` 신규 variant.
   - VM: `Value::Future` variant + `MakeFuture`/`PollFuture` opcode.
-  - LLVM: 기존 `%ko.value` 박스 + tag 번호 신규 할당(현재 tag 10=enum까지
+  - LLVM: 기존 `%co.value` 박스 + tag 번호 신규 할당(현재 tag 10=enum까지
     사용 중 — 다음 빈 번호 사용, wasm 네이티브 공용).
   - WASM: 동일 IR이 wasm32로 내려가므로 자동 parity.
 
@@ -91,7 +91,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 예외: future 내부에서 throw → await 지점에서 동일 예외 재전파.
 현재 태스크의 frame은 폐기.
 
-## 4. 스케줄러 (ko-runtime + 백엔드별 얇은 어댑터)
+## 4. 스케줄러 (co-runtime + 백엔드별 얇은 어댑터)
 
 ```
 struct Scheduler {
@@ -105,20 +105,20 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 - `poll(task)` → `Ready(v)`/`Pending`. Pending이면 큐 뒤로 (round-robin).
 - `block_on(fut)`: 큐가 비고 current도 없을 때까지 루프; 최종 결과 반환.
   교착(모두 Pending + 외부 이벤트 없음)은 명시적 오류 `deadlock detected`.
-- 최상위 `ko run` 진입점: 프로그램에 async main이 있으면 `block_on`
+- 최상위 `co run` 진입점: 프로그램에 async main이 있으면 `block_on`
   경유, 아니면 기존 eager 경로 유지(하위호환).
 
 백엔드 매핑:
 - **인터프리터**: `Env`/`Value`에 Future variant 추가, `eval_expr(Await)`가
   스케줄러 hook 호출. desugar된 상태기계는 일반 AST로 eval.
 - **VM/bytecode**: `MakeFuture`/`PollFuture` opcode 2개 추가. 스케줄러는
-  `ko-vm`의 interpreter 루프 바깥에 위치 — VM은 이미 suspend/resume이
+  `co-vm`의 interpreter 루프 바깥에 위치 — VM은 이미 suspend/resume이
   필요 없는 구조라 태스크별 VM 인스턴스 or 명시적 재진입으로 구현.
   *구현 난이도 상: VM이 단일 call stack이라 태스크 전환 시 stack 분리가
   필요 — frame 구조를 태스크별로 복제하는 방식 채택.*
 - **LLVM**: 상태기계는 일반 함수로 컴파일되므로 스케줄러만 C/IR로 구현.
-  `ko:sched_poll` 런타임 헬퍼 + 태스크 큐는 `%ko.value` 리스트 재사용.
-- **WASM**: 동일 IR → wasm32, `ko:alloc` 힙 프레임 사용. 단일 스레드라
+  `co:sched_poll` 런타임 헬퍼 + 태스크 큐는 `%co.value` 리스트 재사용.
+- **WASM**: 동일 IR → wasm32, `co:alloc` 힙 프레임 사용. 단일 스레드라
   모델 그대로 성립.
 
 ## 5. 단계별 도입 계획
@@ -128,7 +128,7 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 | P0 | HIR desugar + `Future` 값 + 인터프리터 스케줄러 | `async fn` 두 개가 번갈아 출력 |
 | P1 | `await` 체이닝/예외 전파/`block_on` | 인터프리터 e2e |
 | P2 | bytecode `MakeFuture`/`PollFuture` + VM 태스크 큐 | VM e2e parity |
-| P3 | LLVM 상태기계 + `ko:sched_*` 런타임 | 네이티브 e2e |
+| P3 | LLVM 상태기계 + `co:sched_*` 런타임 | 네이티브 e2e |
 | P4 | WASM 검증 (P3 IR 재사용) | wasm e2e |
 | P5 | `spawn` 최소 API, deadlock 진단, 문서 | 전체 회귀 |
 
@@ -146,14 +146,14 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 - **디버깅** — 상태기계는 일반 코드라 기존 breakpoint가 suspend/resume
   경계에서 자연스럽게 동작. 스택 트레이스는 "async fn 심볼"로 표시.
 - **동작 변화** — MVP eager 의미론과 결과가 달라지는 프로그램 존재
-  가능(순서 의존). `ko.toml`/매니페스트에 `edition = "async-v2"` 같은
+  가능(순서 의존). `co.toml`/매니페스트에 `edition = "async-v2"` 같은
   게이트 권장.
-# KO Lang — Async/await 런타임 아키텍처 설계
+# Co lang — Async/await 런타임 아키텍처 설계
 
 상태: 설계안 (미구현). 현재 `async fn`/`await`는 eager MVP — `await x`는 `x`를
 즉시 평가하고 `async fn`은 일반 함수와 동일하게 동작한다
-(`crates/ko-interpreter/src/eval.rs` `Expr::Await` 위임,
-`crates/ko-bytecode/src/compile.rs` 동일, `crates/ko-llvm` 동일).
+(`crates/co-interpreter/src/eval.rs` `Expr::Await` 위임,
+`crates/co-bytecode/src/compile.rs` 동일, `crates/co-llvm` 동일).
 
 ## 1. 목표와 비목표
 
@@ -201,7 +201,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 - **suspend 포인트 = `await` 위치마다 state 번호 부여**. await 대상이
   Future이면 완료될 때까지, 일반 값이면 한 번 yield 후 즉시 재개.
 - **locals/frame**: await를 가로지르는 모든 지역·임시값은 heap frame에
-  spill. frame은 `ko:alloc`(LLVM)/`Rc<RefCell>` 슬롯(interpreter)/
+  spill. frame은 `co:alloc`(LLVM)/`Rc<RefCell>` 슬롯(interpreter)/
   Value::List 슬롯(VM) 등 백엔드 기존 할당 경로 재사용.
 - **재진입**: 스케줄러가 `future.fn(frame, args...)`를 호출. 각 호출은
   "다음 suspend까지 실행" 후 frame.state를 갱신하고 반환값으로
@@ -225,7 +225,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 - 런타임 값: 태그드 박스 `{ tag=FUTURE, fn_ptr, frame_ptr, result_slot }`.
   - 인터프리터: `Value::Future(Rc<RefCell<FutureState>>)` 신규 variant.
   - VM: `Value::Future` variant + `MakeFuture`/`PollFuture` opcode.
-  - LLVM: 기존 `%ko.value` 박스 + tag 번호 신규 할당(현재 tag 10=enum까지
+  - LLVM: 기존 `%co.value` 박스 + tag 번호 신규 할당(현재 tag 10=enum까지
     사용 중 — 다음 빈 번호 사용, wasm 네이티브 공용).
   - WASM: 동일 IR이 wasm32로 내려가므로 자동 parity.
 
@@ -241,7 +241,7 @@ fn fetch(n: Int) -> Future { return Future{ fn: fetch$async, frame: alloc() } }
 예외: future 내부에서 throw → await 지점에서 동일 예외 재전파.
 현재 태스크의 frame은 폐기.
 
-## 4. 스케줄러 (ko-runtime + 백엔드별 얇은 어댑터)
+## 4. 스케줄러 (co-runtime + 백엔드별 얇은 어댑터)
 
 ```
 struct Scheduler {
@@ -255,20 +255,20 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 - `poll(task)` → `Ready(v)`/`Pending`. Pending이면 큐 뒤로 (round-robin).
 - `block_on(fut)`: 큐가 비고 current도 없을 때까지 루프; 최종 결과 반환.
   교착(모두 Pending + 외부 이벤트 없음)은 명시적 오류 `deadlock detected`.
-- 최상위 `ko run` 진입점: 프로그램에 async main이 있으면 `block_on`
+- 최상위 `co run` 진입점: 프로그램에 async main이 있으면 `block_on`
   경유, 아니면 기존 eager 경로 유지(하위호환).
 
 백엔드 매핑:
 - **인터프리터**: `Env`/`Value`에 Future variant 추가, `eval_expr(Await)`가
   스케줄러 hook 호출. desugar된 상태기계는 일반 AST로 eval.
 - **VM/bytecode**: `MakeFuture`/`PollFuture` opcode 2개 추가. 스케줄러는
-  `ko-vm`의 interpreter 루프 바깥에 위치 — VM은 이미 suspend/resume이
+  `co-vm`의 interpreter 루프 바깥에 위치 — VM은 이미 suspend/resume이
   필요 없는 구조라 태스크별 VM 인스턴스 or 명시적 재진입으로 구현.
   *구현 난이도 상: VM이 단일 call stack이라 태스크 전환 시 stack 분리가
   필요 — frame 구조를 태스크별로 복제하는 방식 채택.*
 - **LLVM**: 상태기계는 일반 함수로 컴파일되므로 스케줄러만 C/IR로 구현.
-  `ko:sched_poll` 런타임 헬퍼 + 태스크 큐는 `%ko.value` 리스트 재사용.
-- **WASM**: 동일 IR → wasm32, `ko:alloc` 힙 프레임 사용. 단일 스레드라
+  `co:sched_poll` 런타임 헬퍼 + 태스크 큐는 `%co.value` 리스트 재사용.
+- **WASM**: 동일 IR → wasm32, `co:alloc` 힙 프레임 사용. 단일 스레드라
   모델 그대로 성립.
 
 ## 5. 단계별 도입 계획
@@ -278,7 +278,7 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 | P0 | HIR desugar + `Future` 값 + 인터프리터 스케줄러 | `async fn` 두 개가 번갈아 출력 |
 | P1 | `await` 체이닝/예외 전파/`block_on` | 인터프리터 e2e |
 | P2 | bytecode `MakeFuture`/`PollFuture` + VM 태스크 큐 | VM e2e parity |
-| P3 | LLVM 상태기계 + `ko:sched_*` 런타임 | 네이티브 e2e |
+| P3 | LLVM 상태기계 + `co:sched_*` 런타임 | 네이티브 e2e |
 | P4 | WASM 검증 (P3 IR 재사용) | wasm e2e |
 | P5 | `spawn` 최소 API, deadlock 진단, 문서 | 전체 회귀 |
 
@@ -296,7 +296,7 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 - **디버깅** — 상태기계는 일반 코드라 기존 breakpoint가 suspend/resume
   경계에서 자연스럽게 동작. 스택 트레이스는 "async fn 심볼"로 표시.
 - **동작 변화** — MVP eager 의미론과 결과가 달라지는 프로그램 존재
-  가능(순서 의존). `ko.toml`/매니페스트에 `edition = "async-v2"` 같은
+  가능(순서 의존). `co.toml`/매니페스트에 `edition = "async-v2"` 같은
   게이트 권장.
 
 
@@ -307,7 +307,7 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 - **P1 완료** — round-robin 스케줄러(`schedule_until`/`poll_task_step`/
   `drain_tasks`)로 진정한 협조적 인터리빙. await되지 않은 태스크도
   종료 시 drain.
-- **P2 완료** — bytecode/VM 포팅. desugar는 `ko_ast::async_desugar`로
+- **P2 완료** — bytecode/VM 포팅. desugar는 `co_ast::async_desugar`로
   공유, VM에 `Value::Task`/`Suspend` + `Obj::Task`/`Suspend` +
   빌트인 3종 + 동일 스케줄러 + try 핸들러 격리. 인터프리터와 출력
   parity 확인.
@@ -320,52 +320,52 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
 ## P3 구현 청사진 (LLVM/WASM — 다음 세션용 확정안)
 
 ### 값/객체 표현
-- `%ko.value = { i64 tag, i64 aux, ptr payload }` (24B) 재사용.
+- `%co.value = { i64 tag, i64 aux, ptr payload }` (24B) 재사용.
   새 태그: `11=Task`, `12=Suspend`.
-- `%ko.task = type { i64 tag, ptr resume, ptr args, ptr waiting_on,
+- `%co.task = type { i64 tag, ptr resume, ptr args, ptr waiting_on,
   ptr result, ptr next }` — resume은 `ptr (ptr)` 시그니처의
-  per-segment 래퍼 함수 포인터, args는 `%ko.list`, next는 레지스트리
+  per-segment 래퍼 함수 포인터, args는 `%co.list`, next는 레지스트리
   연결리스트.
-- `%ko.suspend = type { ptr on, ptr resume, ptr args }`.
+- `%co.suspend = type { ptr on, ptr resume, ptr args }`.
 
 ### 세그먼트 resume 래퍼 (핵심 ABI)
-- desugar된 각 `__ko_async_f_N(params...)`에 대해 이미터가 추가로
-  `define ptr @"__ko_res_N"(ptr %t)` 생성: 태스크의 args 리스트에서
-  i번째 %ko.value를 꺼내 각 파라미터 타입으로 unbox(i64/double/ptr)
+- desugar된 각 `__co_async_f_N(params...)`에 대해 이미터가 추가로
+  `define ptr @"__co_res_N"(ptr %t)` 생성: 태스크의 args 리스트에서
+  i번째 %co.value를 꺼내 각 파라미터 타입으로 unbox(i64/double/ptr)
   → segN 호출 → 결과를 box해 반환. **타입은 이미터가 아니까 래퍼도
   정적으로 생성 가능** — 동적 호출 문제 해결.
-- 태스크 생성: async fn 호출 사이트에서 `ko:task_new(resume_ptr,
-  args_list)` — 인자는 이미 평가된 %ko.value들 → `ko:list_new`+store.
+- 태스크 생성: async fn 호출 사이트에서 `co:task_new(resume_ptr,
+  args_list)` — 인자는 이미 평가된 %co.value들 → `co:list_new`+store.
 
-### 런타임 함수 (IR 프렐류드, ko:alloc 등과 동일 패턴)
-- `ko:task_new(ptr resume, ptr args) -> ptr`
-- `ko:istask(ptr v) -> i64` — tag==11 검사
-- `ko:suspend(ptr task, ptr resume, ptr args) -> ptr` — 태그 12 생성
-- `ko:await(ptr v) -> ptr` — Task면 스케줄 루프:
+### 런타임 함수 (IR 프렐류드, co:alloc 등과 동일 패턴)
+- `co:task_new(ptr resume, ptr args) -> ptr`
+- `co:istask(ptr v) -> i64` — tag==11 검사
+- `co:suspend(ptr task, ptr resume, ptr args) -> ptr` — 태그 12 생성
+- `co:await(ptr v) -> ptr` — Task면 스케줄 루프:
   레지스트리 순회, 각 태스크 poll 1회/라운드(round-robin).
   waiting_on 자식 미완료 시 스킵, 완료 시 args 마지막 슬롯을
   자식 result로 패치 후 resume 호출. Suspend 마커 반환 시
   waiting_on/resume/args 갱신, Task 아니면 그대로 반환.
-- 데드락: runnable 없는 라운드 → `ko:die("deadlock: ...")`.
+- 데드락: runnable 없는 라운드 → `co:die("deadlock: ...")`.
 - `uses_rt` 게이트에 async 사용 플래그 추가.
 
 ### 코드젠 변경점
-- `ko_ast::async_desugar`를 LLVM 파이프라인 AST→HIR 전에 적용
+- `co_ast::async_desugar`를 LLVM 파이프라인 AST→HIR 전에 적용
   (bytecode와 동일 — 멱등).
 - HIR `Await` 소실 문제: `lower.rs`의 `AE::Await`를 operand 대신
-  `__ko_await(operand)` call로 lowering하거나 HExpr::Await 유지 —
+  `__co_await(operand)` call로 lowering하거나 HExpr::Await 유지 —
   MIR/LLVM 매치 영향 검토 필요. **권장**: lower.rs에서 Await를
-  Path("__ko_await") Call로 재작성 (HIR 변경 0).
-- `__ko_istask`/`__ko_suspend`/`__ko_await` 이름 → 런타임 함수로
+  Path("__co_await") Call로 재작성 (HIR 변경 0).
+- `__co_istask`/`__co_suspend`/`__co_await` 이름 → 런타임 함수로
   해석 (builtin_id 테이블 확장 또는 emitter 이름 테이블).
 - `is_async` 함수 호출 사이트: HIR resolved name → async 집합
-  확인 → `call` 대신 `ko:task_new`+래퍼 포인터 방출.
+  확인 → `call` 대신 `co:task_new`+래퍼 포인터 방출.
 - async fn 자체는 일반 함수로 방출(세그먼트0=원래 시그니처) —
   호출되지 않고 resume 래퍼로만 진입.
 
 ### 에러 전파
-- 태스크 실패: result에 에러 박스 저장. `ko:await`가 실패 태스크를
-  기다리면 `@ko:exc_value`에 박스를 store하고 현재 핸들러 라벨로
+- 태스크 실패: result에 에러 박스 저장. `co:await`가 실패 태스크를
+  기다리면 `@co:exc_value`에 박스를 store하고 현재 핸들러 라벨로
   분기 — 기존 try/catch 경로 재사용(throw 값 parity).
 - 주의: poll 중 핸들러 격리는 네이티브에서 불가 — 태스크 세그먼트의
   throw가 바깥 catch를 오염시키지 않도록 resume 래퍼가 자체
@@ -393,9 +393,9 @@ struct Task { future: Value, frame: Frame, waiters: Vec<TaskId> }
   - 인터프리터: `Value::Channel(Rc<RefCell<ChannelInner>>)` —
     `ChannelInner { queue: VecDeque<Value>, closed: bool }`.
   - VM: `Obj::Channel` variant (태스크 객체와 동일한 heap 객체 경로).
-  - LLVM/WASM: `%ko.value` 신규 태그(현재 13까지 사용 — 14 권장) +
-    `ko:channel_new/send/recv` 런타임 함수. 채널 객체는 `%ko.channel`
-    = `{ ptr queue_head, i64 closed }` — 큐는 `%ko.list` 재사용.
+  - LLVM/WASM: `%co.value` 신규 태그(현재 13까지 사용 — 14 권장) +
+    `co:channel_new/send/recv` 런타임 함수. 채널 객체는 `%co.channel`
+    = `{ ptr queue_head, i64 closed }` — 큐는 `%co.list` 재사용.
 - 채널은 **unbounded MPMC** — `send`는 절대 블록하지 않는다
   (무한 버퍼, 메모리 한계까지). 블록은 `recv` 쪽에만 존재.
   단순성 우선 — bounded 채널은 `try_send`/`select`와 함께 후속.
@@ -480,9 +480,9 @@ enum WaitTarget {
 |---|---|
 | 인터프리터 | `Value::Channel`/`ChanWait` variant, `WaitTarget` enum, `poll_task_step` skip 조건, `deadlock_report` 채널 표시, builtin 6종, `await_value`의 ChanWait→Suspend 변환 |
 | VM/bytecode | `Obj::Channel`, 신규 opcode 또는 builtin id 확장, VM 측 TaskInner 상당 구조의 WaitTarget 일반화, 동일 스케줄러 의미론 |
-| LLVM/WASM | `%ko.value` 태그 14, `ko:channel_new/send/recv/try_recv/close/is_closed` IR 런타임, task 구조체에 wait-kind 필드, `ko:await`의 채널 게이트 분기 — C 런타임(`ko_runtime_c.c`)과 IR 양쪽 포팅 |
+| LLVM/WASM | `%co.value` 태그 14, `co:channel_new/send/recv/try_recv/close/is_closed` IR 런타임, task 구조체에 wait-kind 필드, `co:await`의 채널 게이트 분기 — C 런타임(`co_runtime_c.c`)과 IR 양쪽 포팅 |
 
-공통 선행: `WaitTarget` 개념을 ko-ast/ko-hir 레벨 타입으로 승격할지,
+공통 선행: `WaitTarget` 개념을 co-ast/co-hir 레벨 타입으로 승격할지,
 백엔드 내부 표현으로 둘지 결정 — **권장**: 언어 표면은 `await
 recv(ch)` 하나이므로 백엔드 내부 구현 디테일로 두고, desugar는
 `Expr::Await`의 operand가 `ChanWait` 마커를 만들 수 있음을

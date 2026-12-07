@@ -1,0 +1,15 @@
+// Spanish + Kotlin UDL demo — Phase 4 criterion:
+// profile created via the UDL Designer (`co udl new spanish-kotlin`).
+// Run with: co run examples/isomorph_es.dokdo --profile spanish-kotlin
+// (needs the profiles/spanish-kotlin.dokdoprofile file in the repo root).
+fun suma(a: Entero, b: Entero) -> Entero {
+    devolver a + b
+}
+
+fun main() -> Entero {
+    val x: Entero = 10
+    val y: Entero = 20
+    val z: Entero = suma(x, y)
+    imprimir(z)
+    devolver 0
+}

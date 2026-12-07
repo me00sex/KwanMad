@@ -1,0 +1,20 @@
+﻿[package]
+name = "co-parser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-span = { path = "../co-span" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-udl = { path = "../co-udl" }
+co-ast = { path = "../co-ast" }
+thiserror = "1.0"
+itertools = "0.13"
+
+[dev-dependencies]
+proptest = "1.5"
+co-lexer = { path = "../co-lexer" }

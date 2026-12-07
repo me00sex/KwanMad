@@ -1,11 +1,11 @@
-# KO Lang async/await
+# Co lang async/await
 
 `async fn`과 `await`는 4개 백엔드(interpreter, VM/bytecode, LLVM native,
 WASM)에서 동일한 협조적 태스크 의미론을 제공한다.
 
 ## 기본 사용법
 
-```ko
+```co
 async fn fetch(id: Int) -> Int {
     let a = await step1(id)
     let b = await step2(a)
@@ -26,7 +26,7 @@ async fn main() {
 
 ## spawn
 
-```ko
+```co
 async fn work(x: Int) -> Int { println(100 + x); return x * 2 }
 
 async fn main() {
@@ -65,16 +65,16 @@ async fn main() {
 |---|---|---|
 | interpreter | `Value::Task/Suspend` + `TaskRegistry` | `schedule_until`/`poll_task_step`/`drain_tasks` |
 | VM/bytecode | `Obj::Task/Suspend` + heap | 동일 round-robin |
-| LLVM/WASM | `%ko.value` tag 11/12 + `%ko.task`/`%ko.susp` | `ko:pass`/`ko:step`/`ko:await`/`ko:drain` IR |
+| LLVM/WASM | `%co.value` tag 11/12 + `%co.task`/`%co.susp` | `co:pass`/`co:step`/`co:await`/`co:drain` IR |
 
-모든 백엔드가 `ko_ast::async_desugar::desugar_program`으로 async fn을
-세그먼트 체인(원래 fn + `__ko_async_*` 연속체)으로 lowering한다.
+모든 백엔드가 `co_ast::async_desugar::desugar_program`으로 async fn을
+세그먼트 체인(원래 fn + `__co_async_*` 연속체)으로 lowering한다.
 LLVM/WASM은 추가로 argbuf 규약(`i64 fn(i64)`)과 태스크 런타임 IR을
-사용한다 — `crates/ko-llvm/src/lib.rs`의 `ASYNC_RT` 참조.
+사용한다 — `crates/co-llvm/src/lib.rs`의 `ASYNC_RT` 참조.
 
 ## cancel
 
-```ko
+```co
 let t = spawn(work)
 cancel(t)          // 협조적 취소 요청 — 태스크 핸들 반환
 let r = await t    // "task failed: cancelled" 오류
@@ -86,11 +86,11 @@ let r = await t    // "task failed: cancelled" 오류
   await하지 않은 채 끝나면 drain에서 같은 오류가 보고된다.
 - 태스크가 아닌 값에 `cancel`을 호출하면 명시적 타입 오류.
 - 4개 백엔드 동일: 인터프리터/VM은 `cancelled` 플래그,
-  LLVM/WASM은 `%ko.task` 필드 10 + `ko:cancel`/`ko:step` cancelpath.
+  LLVM/WASM은 `%co.task` 필드 10 + `co:cancel`/`co:step` cancelpath.
 
 ## is_done
 
-```ko
+```co
 let t = spawn(work)
 is_done(t)   // false — 아직 실행 전/실행 중
 let r = await t
@@ -100,7 +100,7 @@ is_done(t)   // true — 완료(에러 종료 포함)
 - 완료 여부를 non-blocking으로 조회한다. 에러/취소로 끝난 태스크도
   완료로 간주한다(`result` 존재 여부).
 - 태스크가 아닌 값에 `is_done`을 호출하면 명시적 타입 오류
-  (인터프리터/VM: `is_done expects a task`, LLVM/WASM: `ko:die`).
+  (인터프리터/VM: `is_done expects a task`, LLVM/WASM: `co:die`).
 - `await t` 자체가 join 역할을 하므로 별도 `join`은 두지 않는다.
 
 ## 데드락 진단
@@ -117,9 +117,9 @@ deadlock: no runnable tasks — wait-for edges:
 
 - 인터프리터/VM: `deadlock_report`가 레지스트리의 미완료 태스크마다
   `task#<id> '<함수명>' waits on task#<id> '<함수명>'`을 나열한다
-  (`__ko_async_*` 세그먼트명은 원래 함수명으로 표시).
-- LLVM/WASM: `%ko.task` 필드 9에 함수명 C 문자열을 저장하고
-  `ko:deadlock` IR이 같은 형식으로 출력한다.
+  (`__co_async_*` 세그먼트명은 원래 함수명으로 표시).
+- LLVM/WASM: `%co.task` 필드 9에 함수명 C 문자열을 저장하고
+  `co:deadlock` IR이 같은 형식으로 출력한다.
 - 참고: LLVM 백엔드는 값 채널 제약(i64 클로저 반환, `Value→I64`
   언박스)으로 태스크 핸들을 공유하는 wait-cycle을 사용자 수준에서
   표현하기 어렵다 — 진단 코드는 구현돼 있으나 발동 조건이 제한적.

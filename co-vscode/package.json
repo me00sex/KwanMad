@@ -1,0 +1,52 @@
+{
+  "name": "co-lang",
+  "displayName": "Co lang",
+  "description": "Co lang language support — syntax highlighting, completion, diagnostics (UDL-aware)",
+  "version": "0.1.0",
+  "publisher": "keelcode",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keelcode/co-lang"
+  },
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "keywords": ["co lang", "korean", "multilingual", "udl", "wasm"],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "co",
+        "aliases": ["Co lang", "co"],
+        "extensions": [".dokdo"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "co",
+        "scopeName": "source.dokdo",
+        "path": "./syntax/co.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Co lang",
+      "properties": {
+        "coLang.serverPath": {
+          "type": "string",
+          "default": "co",
+          "description": "Path to the `co` executable (the LSP server is `co lsp`)."
+        },
+        "coLang.profile": {
+          "type": "string",
+          "default": "",
+          "description": "Default UDL profile (e.g. korean, english-python, or a .dokdoprofile path). Empty = EnglishRust."
+        }
+      }
+    },
+    "commands": [
+      { "command": "coLang.restartServer", "title": "Co lang: Restart Language Server" }
+    ]
+  }
+}

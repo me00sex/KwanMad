@@ -1,0 +1,7 @@
+# 툴체인 고정 — CI·로컬·기여자가 같은 컴파일러를 쓰게 한다.
+# dtolnay/rust-toolchain@stable도 rustup이 이 파일을 우선 적용해
+# 동일 버전으로 수렴한다. 업그레이드는 의도적 변경으로 기록하고 수행.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

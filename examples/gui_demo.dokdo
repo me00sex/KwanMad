@@ -1,0 +1,9 @@
+// Co lang 네이티브 GUI 데모 (Windows/Win32).
+// 실행: co run examples/gui_demo.dokdo --backend tree
+fn main() -> Int {
+    let win = gui_window("Co lang GUI", 480, 220);
+    gui_create(win, "label", "Hello from Co lang!", 24, 24, 320, 24);
+    gui_create(win, "edit", "Type here, then close the window.", 24, 64, 400, 28);
+    gui_run(win);
+    return 0;
+}

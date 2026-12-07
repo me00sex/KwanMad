@@ -1,0 +1,15 @@
+[package]
+name = "co-driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared source-string evaluation driver (lex → parse → interpreter) used by co-ffi, co-jni, co-wasm"
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-ast = { path = "../co-ast" }
+co-symbol = { path = "../co-symbol" }
+co-udl = { path = "../co-udl" }
+co-interpreter = { path = "../co-interpreter" }

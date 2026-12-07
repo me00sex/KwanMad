@@ -1,0 +1,11 @@
+﻿[package]
+name = "co-udl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+toml = "0.8"

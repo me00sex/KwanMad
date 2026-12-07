@@ -1,18 +1,32 @@
+# 중첩 repo 작업공간 (AGENTS.md §2)
+/github/
+
+# 빌드 산출물
 /target
-**/*.rs.bk
-Cargo.lock.bak
-*.wasm
-*_run.js
-*_demo.html
 *.obj
 *.exe
+*.ll
+
+# 프로젝트 로컬 설치 패키지
+vendor/
+
+# 스킬 워크스페이스 스크래치
+.superpowers/
+
+# 디버그 임시 파일
 dbg.txt
-fib
-while_test
-hello_en
-hello_ko
-test_native
-# 스크래치 스크립트/산출물 — 루트에 두지 않는다
-/scratch/
-/*.ko
-/*.ll
+
+# 스크래치 테스트 스크립트와 wasm 데모 산출물
+scratch/
+# wasm build writes <stem>.wasm / <stem>_run.js / <stem>_demo.html into the CWD
+/cap_wasm*
+/crates/co-cli/cap_wasm*
+
+# 리뷰/분석 스크래치 산출물
+/kocorpus/
+/extract_corpus.py
+*.zip
+.perch/
+
+# 에이전트/평가 스크래치 산출물
+.scratch/

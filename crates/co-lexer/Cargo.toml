@@ -1,0 +1,15 @@
+﻿[package]
+name = "co-lexer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-span = { path = "../co-span" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-udl = { path = "../co-udl" }
+unicode-segmentation = "1.11"
+unicode-normalization = "0.1"

@@ -1,0 +1,23 @@
+[package]
+name = "co-jni"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-span = { path = "../co-span" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-lexer = { path = "../co-lexer" }
+co-udl = { path = "../co-udl" }
+co-parser = { path = "../co-parser" }
+co-ast = { path = "../co-ast" }
+co-type = { path = "../co-type" }
+co-typecheck = { path = "../co-typecheck" }
+co-interpreter = { path = "../co-interpreter" }
+co-driver = { path = "../co-driver" }

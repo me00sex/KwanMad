@@ -1,0 +1,12 @@
+[package]
+name = "co-mir"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-symbol = { path = "../co-symbol" }
+co-span = { path = "../co-span" }
+co-type = { path = "../co-type" }
+co-hir = { path = "../co-hir" }

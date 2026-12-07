@@ -1,0 +1,19 @@
+[package]
+name = "co-semantic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-symbol = { path = "../co-symbol" }
+co-span = { path = "../co-span" }
+co-type = { path = "../co-type" }
+co-ast = { path = "../co-ast" }
+co-gui = { path = "../co-gui" }
+
+[dev-dependencies]
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-udl = { path = "../co-udl" }
+co-source = { path = "../co-source" }

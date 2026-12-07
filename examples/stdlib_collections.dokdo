@@ -1,0 +1,25 @@
+// 표준 라이브러리 배치 2 — 컬렉션 빌트인 회귀(4백엔드 패리티).
+// concat / mean / remove_at 전부 출력은 줄 단위로 동일해야 한다:
+// tree / bytecode / llvm / C.
+fn main() -> Int {
+    // concat — 리스트 연결(원본 불변)
+    let a = [1, 2];
+    let c = concat(a, [3, 4]);
+    println(c);
+    println(len(a));
+    // concat — 문자열 연결
+    println(concat("한글", "abc"));
+    // mean — Int/Float 평균(Float 반환), 빈 리스트는 오류
+    println(mean([1, 2, 3, 4]));
+    println(mean([1.5, 2.5]));
+    // remove_at — 인덱스 제거(음수 허용, 원본 불변)
+    let xs = [10, 20, 30, 40];
+    println(remove_at(xs, 1));
+    println(remove_at(xs, -1));
+    println(len(xs));
+    // 메서드형 통일 — concat/mean/remove_at은 메서드 호출도 지원.
+    println([1, 2].concat([3, 4]));
+    println([1, 2, 3, 4].mean());
+    println(xs.remove_at(1));
+    return 0;
+}

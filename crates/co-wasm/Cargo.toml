@@ -1,0 +1,27 @@
+[package]
+name = "co-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+# rlib for native unit tests; cdylib for the wasm32 JS-interop artifact.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = "1.0"
+co-source = { path = "../co-source" }
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-ast = { path = "../co-ast" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-udl = { path = "../co-udl" }
+co-interpreter = { path = "../co-interpreter" }
+co-driver = { path = "../co-driver" }
+# NOTE (per §6.1.4): co-wasm intentionally does NOT depend on co-llvm.
+# The plan's "LLVM -> WASM lowering" is already delivered by co-llvm's
+# wasm32 emission (llc + rust-lld, see co-cli::build_file_wasm). This crate
+# is the browser/JS interop layer that runs Co source through the
+# interpreter and talks JSON across the wasm boundary.

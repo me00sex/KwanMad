@@ -1,0 +1,26 @@
+[package]
+name = "co-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Co lang 파이프라인 벤치마크 (criterion) — 빌드/실행은 풀 워크스페이스와 공유"
+
+[dependencies]
+co-ast = { path = "../co-ast" }
+co-bytecode = { path = "../co-bytecode" }
+co-interpreter = { path = "../co-interpreter" }
+co-lexer = { path = "../co-lexer" }
+co-parser = { path = "../co-parser" }
+co-source = { path = "../co-source" }
+co-symbol = { path = "../co-symbol" }
+co-udl = { path = "../co-udl" }
+co-vm = { path = "../co-vm" }
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "pipeline"
+harness = false

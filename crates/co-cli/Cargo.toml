@@ -1,0 +1,50 @@
+[package]
+name = "co-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "co"
+path = "src/main.rs"
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-span = { path = "../co-span" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-lexer = { path = "../co-lexer" }
+co-udl = { path = "../co-udl" }
+co-ast = { path = "../co-ast" }
+co-cbackend = { path = "../co-cbackend" }
+co-parser = { path = "../co-parser" }
+co-type = { path = "../co-type" }
+co-typecheck = { path = "../co-typecheck" }
+co-hir = { path = "../co-hir" }
+co-mir = { path = "../co-mir" }
+co-llvm = { path = "../co-llvm" }
+co-lsp = { path = "../co-lsp" }
+co-lint = { path = "../co-lint" }
+co-fmt = { path = "../co-fmt" }
+co-semantic = { path = "../co-semantic" }
+co-borrow = { path = "../co-borrow" }
+co-bytecode = { path = "../co-bytecode" }
+co-vm = { path = "../co-vm" }
+co-gui = { path = "../co-gui" }
+co-package = { path = "../co-package" }
+co-debug = { path = "../co-debug" }
+co-convert = { path = "../co-convert" }
+clap = { version = "4.5", features = ["derive"] }
+anyhow = "1.0"
+thiserror = "1.0"
+owo-colors = "4.1"
+serde_json = "1.0"
+
+[dependencies.co-interpreter]
+path = "../co-interpreter"
+optional = true
+
+[features]
+default = ["interpreter"]
+interpreter = ["dep:co-interpreter"]

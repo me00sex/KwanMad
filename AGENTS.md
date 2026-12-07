@@ -583,3 +583,21 @@ project/
 -   빠른 구현보다 정확한 동작, 데이터 안전성, 유지보수성을 우선한다.
 -   작업 범위를 벗어난 개선 사항은 별도 제안으로 남기고 임의로 구현하지
     않는다.
+
+## Agent skills
+
+### Issue tracker
+
+이슈는 `.scratch/<feature>/` 아래 로컬 마크다운 파일로 관리한다.
+`docs/agents/issue-tracker.md` 참조.
+
+### Triage labels
+
+5역할 기본 어휘(`needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`)를 사용한다.
+`docs/agents/triage-labels.md` 참조.
+
+### Domain docs
+
+Single-context: 루트 `GLOSSARY.md` + `docs/adr/`.
+`docs/agents/domain.md` 참조.

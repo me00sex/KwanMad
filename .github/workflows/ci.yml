@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  test-windows:
+    name: Windows / fmt + clippy + test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Add LLVM to PATH
+        shell: pwsh
+        run: |
+          $llvm = $null
+          $llc = Get-Command llc.exe -ErrorAction SilentlyContinue
+          if ($llc) {
+            $llvm = Split-Path -Parent $llc.Source
+          }
+          if (-not $llvm) {
+            foreach ($dir in @(
+              "C:\Program Files\LLVM\bin",
+              "C:\LLVM\bin",
+              "C:\LLVM22\bin"
+            )) {
+              if (Test-Path "$dir\llc.exe") {
+                $llvm = $dir
+                break
+              }
+            }
+          }
+          if (-not $llvm) {
+            throw "LLVM (llc.exe) not found on the runner"
+          }
+          Write-Host "Using LLVM at $llvm"
+          [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$llvm`n")
+          [System.IO.File]::AppendAllText($env:GITHUB_ENV, "CO_LLVM_BIN=$llvm`n")
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+  test-unix:
+    # The co-llvm native runtime imports Win32/MSVC CRT symbols, so the
+    # LLVM-dependent `co-cli` integration tests are Windows-only. Run every
+    # other workspace test plus the platform-independent CLI suites here.
+    name: ${{ matrix.os }} / core test (LLVM native Windows-only)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Core workspace tests
+        run: cargo test --workspace --exclude co-cli
+
+      - name: CLI tests without the LLVM backend
+        run: cargo test -p co-cli --lib --test ai --test p3_option_result
+
+  security-audit:
+    name: Security audit (cargo-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: true
+
+      # cargo-audit 설치는 컴파일이 느리다 — taiki-e 미리 빌드 바이너리 사용.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Audit dependencies for known vulnerabilities
+        run: cargo audit
+
+  docs:
+    name: Docs (rustdoc, warnings denied)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build rustdoc (broken links / bad HTML fail the build)
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --no-deps --workspace
+
+  cross-platform-check:
+    name: ${{ matrix.os }} / check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check workspace (all targets)
+        run: cargo check --workspace --all-targets --all-features
+
+      # 벤치마크 컴파일 검증 — 실행은 하지 않는다(측정은 로컬 전담).
+      - name: Compile benchmarks
+        run: cargo bench --no-run --workspace

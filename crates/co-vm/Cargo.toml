@@ -1,0 +1,21 @@
+[package]
+name = "co-vm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-bytecode = { path = "../co-bytecode" }
+co-span = { path = "../co-span" }
+co-gui = { path = "../co-gui" }
+thiserror = "1.0"
+
+[dev-dependencies]
+co-ast = { path = "../co-ast" }
+co-source = { path = "../co-source" }
+co-token = { path = "../co-token" }
+co-lexer = { path = "../co-lexer" }
+co-udl = { path = "../co-udl" }
+co-parser = { path = "../co-parser" }
+co-symbol = { path = "../co-symbol" }

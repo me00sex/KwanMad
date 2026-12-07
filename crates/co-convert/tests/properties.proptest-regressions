@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 759fa807db359b4b07ee17bac3dbf54e0bb4c719122c353ad14facc94c7ac511 # shrinks to rows = [[""], [""], [""]], header = false
+cc 0814fdafb9ffa6c80e2ad214a12deb5ae6e67bd8464324a9adb9e5a8009866db # shrinks to v = Object {"_": String("{")}
+cc ae141dd5bab19252bbd0bfb434e09806be812610d5fbeab99deec303dc3850ae # shrinks to rows = [[" "]], header = true
+cc d97712def0757a4ab69452308b1548920244506eed8ffdb6dfdfa5fb5ea699b8 # shrinks to v = Array [String("${")]

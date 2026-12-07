@@ -1,44 +1,46 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/ko-source",
-  "crates/ko-span",
-  "crates/ko-symbol",
-  "crates/ko-token",
-  "crates/ko-lexer",
-  "crates/ko-grammar",
-  "crates/ko-udl",
-  "crates/ko-parser",
-  "crates/ko-ast",
-  "crates/ko-type",
-  "crates/ko-typecheck",
-  "crates/ko-semantic",
-  "crates/ko-hir",
-  "crates/ko-interpreter",
-  "crates/ko-cli",
-  "crates/ko-mir",
-  "crates/ko-runtime",
-  "crates/ko-llvm",
-  "crates/ko-lsp",
-  "crates/ko-borrow",
-  "crates/ko-bytecode",
-  "crates/ko-vm",
-  "crates/ko-fmt",
-  "crates/ko-lint",
-  "crates/ko-debug",
-  "crates/ko-package",
-  "crates/ko-convert",
-  "crates/ko-ffi",
-  "crates/ko-jni",
-  "crates/ko-wasm",
-  "crates/ko-runtime-embedded",
+  "crates/co-source",
+  "crates/co-span",
+  "crates/co-symbol",
+  "crates/co-token",
+  "crates/co-lexer",
+  "crates/co-udl",
+  "crates/co-parser",
+  "crates/co-ast",
+  "crates/co-type",
+  "crates/co-typecheck",
+  "crates/co-semantic",
+  "crates/co-hir",
+  "crates/co-interpreter",
+  "crates/co-gui",
+  "crates/co-cli",
+  "crates/co-cbackend",
+  "crates/co-mir",
+  "crates/co-llvm",
+  "crates/co-lsp",
+  "crates/co-borrow",
+  "crates/co-bytecode",
+  "crates/co-vm",
+  "crates/co-fmt",
+  "crates/co-lint",
+  "crates/co-debug",
+  "crates/co-package",
+  "crates/co-convert",
+  "crates/co-ffi",
+  "crates/co-driver",
+  "crates/co-jni",
+  "crates/co-wasm",
+  "crates/co-runtime-embedded",
+  "crates/co-bench",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/keelcode/ko-lang"
+repository = "https://github.com/keelcode/co-lang"
 
 [workspace.dependencies]
 thiserror = "1.0"

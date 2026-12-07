@@ -1,7 +1,7 @@
-# KO Lang — 패키지 레지스트리 프로토콜 설계
+# Co lang — 패키지 레지스트리 프로토콜 설계
 
-상태: 설계안 (미구현). 현재 `ko-package`는 `KO_REGISTRY` 로컬 디렉터리
-레지스트리만 제공한다(`crates/ko-package/src/registry.rs` —
+상태: 설계안 (미구현). 현재 `co-package`는 `CO_REGISTRY` 로컬 디렉터리
+레지스트리만 제공한다(`crates/co-package/src/registry.rs` —
 `<root>/<name>/<version>/` 레이아웃, `*`/`1.2.x`/정확 버전 매칭).
 
 목표: Cargo sparse registry 수준의 HTTP 레지스트리를 추가하되,
@@ -12,32 +12,32 @@
 | 항목 | 결정 | 이유 |
 |---|---|---|
 | 프로토콜 | HTTP(S) JSON-over-HTTP (sparse index) | git index 대비 단순, CDN 캐시 가능, Cargo와 동일 생태계 경험 |
-| 패키지 포맷 | `.ko.tar.gz` (tar+gzip) | std만으로 구현 가능, 플랫폼 중립 |
+| 패키지 포맷 | `.dokdo.tar.gz` (tar+gzip) | std만으로 구현 가능, 플랫폼 중립 |
 | 무결성 | SHA-256 (index에 기록) | 현재 FNV-1a lock 해시를 업그레이드 — 충돌 저항 |
 | 서명 | 선택적 — index에 `signatures` 필드, 정책은 프로젝트가 선택 | 초기엔 hash-only 허용, 서명은 후속 Phase |
 | 권한 | 매니페스트 `[permissions]` 선언 + 런타임 capability 검사 | 네트워크/FS 접근을 패키지 단위로 제한 |
-| 인증 | `~/.ko/credentials` 토큰 + `Authorization: Bearer` | private registry 지원, 비밀은 저장소 밖 |
+| 인증 | `~/.dokdo/credentials` 토큰 + `Authorization: Bearer` | private registry 지원, 비밀은 저장소 밖 |
 
 ## 2. 레지스트리 API (v1)
 
 베이스 URL은 프로젝트 매니페스트 또는 전역 설정에서 지정:
 
 ```toml
-# ko.dokdo
+# co.dokdo
 [registry]
-url = "https://registry.ko-lang.dev"   # sparse index 루트
-default = true                          # `ko add` 기본 레지스트리
+url = "https://registry.co-lang.dev"   # sparse index 루트
+default = true                          # `co add` 기본 레지스트리
 ```
 
-전역 fallback: `KO_REGISTRY_URL` env → `~/.ko/config.toml`의 `registry.url`.
+전역 fallback: `CO_REGISTRY_URL` env → `~/.dokdo/config.toml`의 `registry.url`.
 
 ### 2.1 엔드포인트
 
 ```
 GET {base}/config.json                  레지스트리 기능/정책 광고
 GET {base}/{name}                       sparse index — 버전당 1 JSON 라인
-GET {base}/{name}/{version}/download    → .ko.tar.gz 바이트
-GET {base}/{name}/{version}/ko.dokdo    → 매니페스트 (선택, index에 없을 때)
+GET {base}/{name}/{version}/download    → .dokdo.tar.gz 바이트
+GET {base}/{name}/{version}/co.dokdo    → 매니페스트 (선택, index에 없을 때)
 ```
 
 이름 규칙: 소문자, `[a-z0-9_-]` — HTTP path에 그대로 사용.
@@ -46,8 +46,8 @@ GET {base}/{name}/{version}/ko.dokdo    → 매니페스트 (선택, index에 �
 
 ```json
 {
-  "dl": "https://static.ko-lang.dev/api/v1/crates",
-  "api": "https://registry.ko-lang.dev",
+  "dl": "https://static.co-lang.dev/api/v1/crates",
+  "api": "https://registry.co-lang.dev",
   "auth-required": false,
   "max-package-size": 52428800
 }
@@ -58,9 +58,9 @@ GET {base}/{name}/{version}/ko.dokdo    → 매니페스트 (선택, index에 �
 파일 끝에 개행으로 구분된 JSON 라인 — 각 라인이 한 버전:
 
 ```json
-{"name":"ko-math","vers":"0.1.0","deps":[],"cksum":"sha256:...",
+{"name":"co-math","vers":"0.1.0","deps":[],"cksum":"sha256:...",
  "features":{},"yanked":false,"links":null,"v":2}
-{"name":"ko-math","vers":"0.2.0","deps":[{"name":"ko-util","req":"^1.0"}],
+{"name":"co-math","vers":"0.2.0","deps":[{"name":"co-util","req":"^1.0"}],
  "cksum":"sha256:...","features":{},"yanked":false,"v":2}
 ```
 
@@ -74,25 +74,25 @@ GET {base}/{name}/{version}/ko.dokdo    → 매니페스트 (선택, index에 �
 내부 구조:
 
 ```
-ko-math-0.1.0/
-  ko.dokdo          # 매니페스트 (필수)
-  src/lib.ko        # 엔트리포인트 (ko.dokdo의 [package] entry 또는 lib.ko|mod.ko|src/lib.ko 탐색)
+co-math-0.1.0/
+  co.dokdo          # 매니페스트 (필수)
+  src/lib.dokdo        # 엔트리포인트 (co.dokdo의 [package] entry 또는 lib.dokdo|mod.dokdo|src/lib.dokdo 탐색)
   ...
 ```
 
 설치는 `vendor/<name>/<version>` 경로에 압축 해제(구현됨 — 다중 버전
-공존을 위해 버전 경로 필수). `ko add`는 매니페스트 전체 의존을
+공존을 위해 버전 경로 필수). `co add`는 매니페스트 전체 의존을
 resolve_tree로 풀어 인스턴스별로 설치하고, 임포터별 dep 바인딩을
-`vendor/.ko-deps`(INI: `[root]` + `[name@version]` 섹션)에 기록한다.
+`vendor/.co-deps`(INI: `[root]` + `[name@version]` 섹션)에 기록한다.
 `use` 해석은 임포터 파일 경로로 컨텍스트를 결정해 올바른 버전
-디렉터리를 고른다 — vendor 패키지 자체의 `ko.dokdo`는 프로젝트로
+디렉터리를 고른다 — vendor 패키지 자체의 `co.dokdo`는 프로젝트로
 오인되지 않도록 vendor/ 유무로 구분한다. dep 맵이 없으면 레거시
 `vendor/<name>` flat 조회로 폴백한다.
 
 **인스턴스별 심볼 네임스페이스**: dep 맵에 같은 패키지 이름의
 인스턴스가 2개 이상이면 모듈 로더가 해당 인스턴스 파일의 최상위
 아이템을 정의 시점에 `name@version::item`으로 리네임하고 파일
-내부 참조를 재작성한다(`ko-cli/src/symremap.rs`). 임포터는
+내부 참조를 재작성한다(`co-cli/src/symremap.rs`). 임포터는
 `use`로 노출되는 아이템(bare use는 모듈 자체 정의 아이템만 —
 비공개 임포트 비재수출, Rust와 동일 의미론)에 대해 유효 이름→
 실제 선언 심볼 매핑을 받아 자신의 참조를 재작성하므로, a→c@1과
@@ -122,7 +122,7 @@ symbol` 명시 오류로 수렴한다 — 조용한 오버라이딩은 없다.
 
 ### 3.2 resolver
 
-1. `ko.dokdo`의 직접 의존 수집 → 각 이름의 index fetch.
+1. `co.dokdo`의 직접 의존 수집 → 각 이름의 index fetch.
 2. 후보 = req 매칭 && !yanked, 최고 버전 선택 (현재 `LocalRegistry::resolve`와 동일 규칙).
 3. 선택된 버전의 `deps`를 재귀적으로 resolve — dep 엣지별로 요구를
    만족하는 기존 인스턴스를 우선 공유하고, 없으면 새 인스턴스를 높은
@@ -133,7 +133,7 @@ symbol` 명시 오류로 수렴한다 — 조용한 오버라이딩은 없다.
    않으므로 최적 인스턴스 수보다 많아질 수 있다(정확성에는 영향 없음).
 4. 전이 의존의 req도 검증 — lock에 전체 그래프 기록.
 
-### 3.3 lock 파일 (`ko.dokgo.lock` → `ko.lock` v3)
+### 3.3 lock 파일 (`co.dokgo.lock` → `co.lock` v3)
 
 현재 FNV-1a 해시만 기록 → v3 포맷(구현됨 — 다중 버전 인스턴스 그래프):
 
@@ -142,12 +142,12 @@ version = 3
 manifest_hash = "sha256:..."
 
 [[package]]
-name = "ko-math"
+name = "co-math"
 version = "0.1.0"
-source = "registry:https://registry.ko-lang.dev"
+source = "registry:https://registry.co-lang.dev"
 checksum = "sha256:..."
 dependencies = [
-  { name = "ko-util", version = "1.4.0" },
+  { name = "co-util", version = "1.4.0" },
 ]
 
 [metadata]
@@ -159,7 +159,7 @@ resolved_at = "2026-..."
 대상을 특정할 수 없기 때문. 인스턴스 키는 `name@version` 조합으로
 유일하다.
 
-`ko lock`은 네트워크 없이 index 캐시(`~/.ko/index-cache/<name>`)만으로
+`co lock`은 네트워크 없이 index 캐시(`~/.dokdo/index-cache/<name>`)만으로
 가능 — `--offline` 플래그로 강제 가능.
 
 ## 4. 무결성/서명/권한
@@ -173,7 +173,7 @@ resolved_at = "2026-..."
 ### 4.2 서명 (Phase 3, 선택적)
 
 index에 `signatures: ["ed25519:<b64>"]` 필드 추가 가능 — 검증자는
-`~/.ko/registry-keys`의 공개키로 index 라인 자체를 검증.
+`~/.dokdo/registry-keys`의 공개키로 index 라인 자체를 검증.
 정책은 프로젝트별:
 
 ```toml
@@ -202,11 +202,11 @@ net = false
 
 | Phase | 내용 | 파일 |
 |---|---|---|
-| P1 | `Registry` trait 추출 + `HttpRegistry` (index fetch, download, sha256 검증) | `ko-package/src/registry_http.rs` |
-| P2 | semver 확장(`^`,`~`,`범위`) + 재귀 resolver + lock v2 | `ko-package/src/resolve.rs` |
-| P3 | 서명 검증(선택) + credentials + `[permissions]` 선언 파싱 | `ko-package/src/sign.rs`, `ko-lint` 권한 검사 |
-| P4 | 캐시 계층(`~/.ko/index-cache`, `~/.ko/cache`) + `ko add --offline` | `ko-package/src/cache.rs` |
-| P5 | `ko publish` 최소 구현(로컬 레지스트리 push) — 원격 publish는 인증 정책 확정 후 | `ko-cli` |
+| P1 | `Registry` trait 추출 + `HttpRegistry` (index fetch, download, sha256 검증) | `co-package/src/registry_http.rs` |
+| P2 | semver 확장(`^`,`~`,`범위`) + 재귀 resolver + lock v2 | `co-package/src/resolve.rs` |
+| P3 | 서명 검증(선택) + credentials + `[permissions]` 선언 파싱 | `co-package/src/sign.rs`, `co-lint` 권한 검사 |
+| P4 | 캐시 계층(`~/.dokdo/index-cache`, `~/.dokdo/cache`) + `co add --offline` | `co-package/src/cache.rs` |
+| P5 | `co publish` 최소 구현(로컬 레지스트리 push) — 원격 publish는 인증 정책 확정 후 | `co-cli` |
 
 HTTP 클라이언트는 새 의존성 없이 `std::net::TcpStream` + TLS는 플랫폼
 SCHANNEL/보안 채널 또는 `ureq`/`reqwest` 중 택1 — **의존성 추가 전
@@ -214,11 +214,11 @@ SCHANNEL/보안 채널 또는 `ureq`/`reqwest` 중 택1 — **의존성 추가 �
 
 ## 6. 호환성/마이그레이션
 
-- `LocalRegistry`는 `Registry` trait 구현체로 유지 — 기존 `KO_REGISTRY`
+- `LocalRegistry`는 `Registry` trait 구현체로 유지 — 기존 `CO_REGISTRY`
   디렉터리와 테스트가 그대로 동작.
 - lock v1(FNV) 읽기 → v2로 자동 업그레이드, 쓰기는 v2만.
-- `ko add`는 기본 레지스트리 순서: 프로젝트 `[registry]` → env →
-  `~/.ko/config.toml` → 로컬 `KO_REGISTRY` 디렉터리(오프라인 폴백).
+- `co add`는 기본 레지스트리 순서: 프로젝트 `[registry]` → env →
+  `~/.dokdo/config.toml` → 로컬 `CO_REGISTRY` 디렉터리(오프라인 폴백).
 - vendor/ 설치 경로와 `use` 해석은 변경 없음 — 백엔드 영향 0.
 
 ## 7. 리스크

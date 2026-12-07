@@ -1,0 +1,21 @@
+[package]
+name = "co-lsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-source = { path = "../co-source" }
+co-span = { path = "../co-span" }
+co-symbol = { path = "../co-symbol" }
+co-token = { path = "../co-token" }
+co-type = { path = "../co-type" }
+co-lexer = { path = "../co-lexer" }
+co-ast = { path = "../co-ast" }
+co-udl = { path = "../co-udl" }
+co-parser = { path = "../co-parser" }
+co-typecheck = { path = "../co-typecheck" }
+co-gui = { path = "../co-gui" }
+co-fmt = { path = "../co-fmt" }
+serde_json = "1.0"

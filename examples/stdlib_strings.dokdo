@@ -1,0 +1,25 @@
+// 표준 라이브러리 배치 1 — 문자열 빌트인 10종 전체 회귀(4백엔드 패리티).
+// 모든 출력은 줄 단위로 동일해야 한다: tree / bytecode / llvm / C.
+fn main() -> Int {
+    let s = "한글abcXYZ";
+    // upper / lower / trim
+    println(s.upper());
+    println("HeLLo".lower());
+    println("  pad  ".trim());
+    // replace / starts_with / ends_with
+    println("a-b-c".replace("-", "+"));
+    println("안녕".starts_with("안"));
+    println("안녕".ends_with("녕"));
+    // index_of (char 인덱스, 없으면 -1)
+    println(s.index_of("b"));
+    println(s.index_of("z"));
+    // char_at (음수 인덱스 허용)
+    println(s.char_at(2));
+    println(s.char_at(-1));
+    // substring = sub 별칭((start, end) 배타적)
+    println(s.substring(2, 5));
+    println(substring(s, 0, 2));
+    // repeat
+    println("가".repeat(3));
+    return 0;
+}

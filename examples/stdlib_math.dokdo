@@ -1,0 +1,34 @@
+// 표준 라이브러리 배치 3 — random/randint 회귀(4백엔드 패리티).
+// RNG는 비결정적이므로 값 대신 범위 검증 결과(ok)를 출력해 비교한다.
+// tree / bytecode / llvm / C 전부 "ok1ok2ok3"를 출력해야 한다.
+// 한글 별칭(무작위/무작위정수)은 -p korean으로 별도 검증한다.
+fn main() -> Int {
+    // random() — Float [0, 1)
+    let r = random();
+    if r >= 0.0 && r < 1.0 {
+        print("ok1");
+    }
+    // random() 분포 — 100회 중 양 끝 구간이 모두 관측되면 퍼져 있음
+    let mut hi = 0;
+    let mut lo = 0;
+    let mut i = 0;
+    while i < 100 {
+        let v = random();
+        if v > 0.1 {
+            hi = hi + 1;
+        }
+        if v < 0.9 {
+            lo = lo + 1;
+        }
+        i = i + 1;
+    }
+    if hi > 75 && lo > 75 {
+        print("ok2");
+    }
+    // randint(n) — Int [0, n)
+    let n = randint(10);
+    if n >= 0 && n < 10 {
+        print("ok3");
+    }
+    return 0;
+}

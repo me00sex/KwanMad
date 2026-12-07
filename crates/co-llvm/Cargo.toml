@@ -1,0 +1,13 @@
+﻿[package]
+name = "co-llvm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-hir = { path = "../co-hir" }
+co-symbol = { path = "../co-symbol" }
+co-span = { path = "../co-span" }
+co-type = { path = "../co-type" }
+thiserror = "1.0"

@@ -1,0 +1,9 @@
+﻿[package]
+name = "co-span"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+co-source = { path = "../co-source" }

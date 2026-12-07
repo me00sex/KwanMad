@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Co lang PRD</title>
+<style>
+:root {
+  --sidebar-bg: #0f1420;
+  --sidebar-fg: #aab4c8;
+  --sidebar-active: #f5a524;
+  --content-bg: #f7f8fa;
+  --card-bg: #ffffff;
+  --border: #e4e7ee;
+  --text: #1c2433;
+  --muted: #5b6478;
+  --accent: #d97706;
+  --accent-soft: #fef3e2;
+  --code-bg: #1a2030;
+  --code-fg: #e2e8f0;
+  --radius: 10px;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--content-bg);
+  line-height: 1.65;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 290px;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg);
+  overflow-y: auto;
+  padding: 24px 0 32px;
+  z-index: 20;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: #2a3348; border-radius: 3px; }
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 24px 22px;
+  border-bottom: 1px solid #232b3d;
+}
+.brand-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, #f5a524, #d97706);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 19px; color: #0f1420;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+.brand-name { font-weight: 700; color: #f1f5f9; font-size: 15px; line-height: 1.25; }
+.brand-sub { font-size: 11px; color: #64748b; margin-top: 2px; letter-spacing: 0.3px; }
+.nav-section { padding: 18px 0 0; }
+.nav-label {
+  padding: 0 24px 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.4px;
+  color: #4b5670; text-transform: uppercase;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 24px;
+  font-size: 13px; line-height: 1.4;
+  color: var(--sidebar-fg);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+}
+.nav-link:hover { color: #e2e8f0; background: #171d2c; }
+.nav-link.active {
+  color: var(--sidebar-active);
+  border-left-color: var(--sidebar-active);
+  background: #1c2334;
+}
+.nav-link .n { color: #3d475e; font-size: 11px; font-weight: 600; min-width: 18px; font-variant-numeric: tabular-nums; }
+.nav-link.active .n { color: var(--sidebar-active); }
+.sidebar-footer {
+  padding: 22px 24px 0;
+  font-size: 11px; color: #46536e; line-height: 1.6;
+  border-top: 1px solid #232b3d; margin-top: 22px;
+}
+
+/* ---------- content ---------- */
+.content {
+  margin-left: 290px;
+  padding: 36px 48px 72px;
+  max-width: 1080px;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.breadcrumb { font-size: 12px; color: var(--muted); }
+.breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb .sep { color: #cbd5e1; margin: 0 6px; }
+.badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 11px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #f3ddb9; }
+.badge.green { background: #ecfdf3; color: #067647; border-color: #b7e4c7; }
+.badge.blue { background: #eff6ff; color: #175cd3; border-color: #bfdbfe; }
+
+h1.page-title {
+  font-size: 34px; font-weight: 800; letter-spacing: -0.8px;
+  line-height: 1.18; margin: 6px 0 10px;
+  color: #0f172a;
+}
+.subtitle { font-size: 15px; color: var(--muted); margin: 0 0 26px; max-width: 720px; }
+
+h2 {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.3px;
+  margin: 44px 0 14px; padding-bottom: 9px;
+  border-bottom: 2px solid var(--border);
+  color: #111827;
+  scroll-margin-top: 18px;
+}
+h2 .sec-num {
+  display: inline-block; vertical-align: 2px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 800;
+  padding: 2px 9px; border-radius: 6px;
+  margin-right: 10px; letter-spacing: 0.4px;
+}
+h3 {
+  font-size: 16px; font-weight: 700; margin: 26px 0 10px;
+  color: #1f2937; scroll-margin-top: 18px;
+}
+h4 { font-size: 13.5px; font-weight: 700; margin: 18px 0 6px; color: #374151; }
+p { margin: 10px 0; }
+ul, ol { margin: 10px 0; padding-left: 26px; }
+li { margin: 5px 0; }
+li > ul, li > ol { margin: 5px 0; }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius); margin: 14px 0; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+thead th {
+  background: #f2f4f8; text-align: left;
+  padding: 9px 12px; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase; color: #475467;
+  border-bottom: 1px solid var(--border);
+}
+tbody td {
+  padding: 9px 12px; border-bottom: 1px solid #eef1f6;
+  vertical-align: top;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fafbfd; }
+
+code {
+  font-family: var(--font-mono); font-size: 0.86em;
+  background: #eef1f6; color: #b45309;
+  padding: 1.5px 6px; border-radius: 5px;
+}
+pre {
+  background: var(--code-bg); color: var(--code-fg);
+  padding: 16px 18px; border-radius: var(--radius);
+  overflow-x: auto; font-size: 12.5px; line-height: 1.6;
+  margin: 14px 0; border: 1px solid #262e40;
+}
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+blockquote {
+  margin: 14px 0; padding: 12px 18px;
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: #7c4a03;
+  font-size: 14px;
+}
+blockquote p { margin: 4px 0; }
+
+hr { border: none; border-top: 1px solid var(--border); margin: 30px 0; }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px; margin: 16px 0;
+}
+.card h3 { margin-top: 0; }
+
+.meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px; margin: 18px 0 6px;
+}
+.meta-item {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.meta-item .k { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+.meta-item .v { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 4px; letter-spacing: -0.3px; }
+.meta-item .v.small { font-size: 13px; font-weight: 600; }
+
+.footnote { font-size: 12px; color: var(--muted); margin-top: 34px; border-top: 1px solid var(--border); padding-top: 14px; }
+
+/* mobile */
+.mobile-nav-toggle { display: none; }
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    width: 260px;
+    z-index: 30;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .content { margin-left: 0; padding: 20px 20px 60px; }
+  .mobile-nav-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    position: sticky; top: 12px; z-index: 25;
+    background: #0f1420; color: #e2e8f0; border: none;
+    padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 6px 18px rgba(15,20,32,0.25);
+    margin-bottom: 12px;
+  }
+  h1.page-title { font-size: 26px; }
+  h2 { font-size: 19px; }
+  table { font-size: 12px; }
+  .topbar { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<button class="mobile-nav-toggle" id="navToggle">☰ 목차</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">Co</div>
+    <div>
+      <div class="brand-name">Co lang</div>
+      <div class="brand-sub">Product Requirements Document</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">문서 목차</div>
+    <a class="nav-link" href="#1-개요"><span class="n">01</span>011. 개요</a>
+<a class="nav-link" href="#2-문제-정의"><span class="n">02</span>022. 문제 정의</a>
+<a class="nav-link" href="#3-목표와-성공-지표"><span class="n">03</span>033. 목표와 성공 지표</a>
+<a class="nav-link" href="#4-기능-요구사항"><span class="n">04</span>044. 기능 요구사항</a>
+<a class="nav-link" href="#5-비기능-요구사항"><span class="n">05</span>055. 비기능 요구사항</a>
+<a class="nav-link" href="#6-범위-scope"><span class="n">06</span>066. 범위 (Scope)</a>
+<a class="nav-link" href="#7-로드맵"><span class="n">07</span>077. 로드맵</a>
+<a class="nav-link" href="#8-리스크"><span class="n">08</span>088. 리스크</a>
+<a class="nav-link" href="#9-부록"><span class="n">09</span>099. 부록</a>
+  </div>
+  <div class="sidebar-footer">
+    기준선 v0.1.0<br>
+    워크스페이스 1170 tests<br>
+    문서는 2026-12 기준
+  </div>
+</aside>
+<main class="content">
+  <div class="topbar">
+    <div class="breadcrumb"><a href="#top">Co lang</a><span class="sep">/</span>docs/PRD</div>
+    <div class="badge-row"><span class="badge accent">v0.1.0</span> <span class="badge green">1170 tests</span> <span class="badge blue">status: baseline</span></div>
+  </div>
+  <h1 class="page-title" id="top">Co lang PRD</h1>
+  <p class="subtitle">범용 다국어·다중문법 프로그래밍 언어 플랫폼 — 제품 요구사항 기준선</p>
+  <hr>
+<h2 id="1-개요"><span class="sec-num">01</span>1. 개요</h2>
+<p><strong>Co lang</strong>은 범용 다국어·다중문법 프로그래밍 언어 플랫폼이다. 한 가지 문법 체계로<br>
+다양한 자연어 키워드와 문법 스타일을 지원하며, 동일한 소스에서 tree 인터프리터,<br>
+바이트코드 VM, LLVM 네이티브, WASM, C 트랜스파일러의 5개 백엔드로 실행·컴파일할 수<br>
+있다.</p>
+<h3>1.1 제품 비전</h3>
+<blockquote>
+<p>"한 언어, 모든 문법, 모든 백엔드"<br>
+— 개발자는 한 가지 코딩 방식(문법)과 한 가지 자연어(키워드)를 선택하고,<br>
+Co lang이 나머지(파서, 타입체커, 코드젠, 런타임)를 자동 구성한다.</p>
+</blockquote>
+<h3>1.2 대상 사용자</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>사용자</th>
+<th>요구</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI 개발자</td>
+<td>빠른 실행/검증, 강력한 타입 체크, <code>co check</code>/<code>co lint</code> 정적 분석</td>
+</tr>
+<tr>
+<td>한국어 사용자</td>
+<td>한국어 키워드(<code>함수</code>, <code>반환</code>, <code>출력</code> 등)와 Rust/Python 문법 조합</td>
+</tr>
+<tr>
+<td>웹 개발자</td>
+<td>WASM 모듈 생성, 브라우저 데모</td>
+</tr>
+<tr>
+<td>모바일 개발자</td>
+<td>iOS(C FFI / SPM), Android(JNI) 바인딩</td>
+</tr>
+<tr>
+<td>데스크톱 개발자 (Windows)</td>
+<td>Win32 네이티브 GUI 빌드인</td>
+</tr>
+<tr>
+<td>AI 코딩 에이전트</td>
+<td>MCP stdio 서버(<code>co ai</code>)로 소스 검사·실행</td>
+</tr>
+<tr>
+<td>임베디드/WASM 개발자</td>
+<td>no_std 임베디드 런타임, WASM 백엔드</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="2-문제-정의"><span class="sec-num">02</span>2. 문제 정의</h2>
+<ol>
+<li><strong>언어/문법 다양성의 비용</strong>: 언어마다 파서·타입체커·코드젠을 따로 만들기 어렵고,<br>
+   문법 스타일을 바꿀 때마다 도구를 갈아야 한다.</li>
+<li><strong>다중 백엔드 유지보수</strong>: 인터프리터/VM/네이티브/WASM/C는 각자 의미론이 달라<br>
+   버그가 백엔드별로 재현된다.</li>
+<li><strong>자연어 사용자 경험</strong>: 한국어 개발자는 한국어 키워드로 코딩하고 싶지만,<br>
+   인기 언어들은 언어 단위로 분리되어 있다.</li>
+<li><strong>에이전트 시대 검증 비용</strong>: AI 에이전트가 소스 변경 후 검증하려면 매번 전체<br>
+   툴체인을 호출해야 한다.</li>
+</ol>
+<hr>
+<h2 id="3-목표와-성공-지표"><span class="sec-num">03</span>3. 목표와 성공 지표</h2>
+<h3>3.1 제품 목표</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>목표</th>
+<th>측정 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>5개 백엔드 간 의미론 통일</td>
+<td>tree/bytecode/llvm/wasm/c 출력 비교 회귀 테스트</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>자연어 프로파일 시스템</td>
+<td>UDL 프로파일 로딩 + 별칭 해석 + 에러 처리</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>실사용 CLI 툴체인</td>
+<td><code>co run/check/build/lint/fmt/test/debug/ai</code> 33개 명령</td>
+</tr>
+<tr>
+<td>G4</td>
+<td>범용성</td>
+<td>웹(WASM)/모바일(FFI·JNI)/데스크톱(GUI)/CLI 지원</td>
+</tr>
+<tr>
+<td>G5</td>
+<td>에이전트 친화성</td>
+<td>MCP 도구 6종, LSP 지원</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 현황 지표 (기준선)</h3>
+<ul>
+<li>워크스페이스 테스트: <strong>1170 passed / 0 failed</strong></li>
+<li>클립피: 0 errors (warnings 다수, 모두 기존 escaped-newline 경고)</li>
+<li>32+1 crate, 5개 백엔드, 5개 내장 프로파일(+ <code>.dokdoprofile</code> 확장)</li>
+<li>완료율: ~80–85% (TODO.md 기준)</li>
+</ul>
+<hr>
+<h2 id="4-기능-요구사항"><span class="sec-num">04</span>4. 기능 요구사항</h2>
+<h3>4.1 언어 기능</h3>
+<ul>
+<li>변수(<code>let</code>/<code>var</code>/<code>val</code>/<code>walrus</code>), 함수(<code>fn</code>), 클로저, 재귀</li>
+<li>타입: Int/Float/Bool/String/Char/List/Map/Tuple/Set/Option/Result/Range/Struct/Enum</li>
+<li>제어흐름: <code>if/else</code>, <code>while</code>, <code>for</code>(range/list/map/string 순회), <code>match</code>(패턴/guard/or/range), <code>try/catch/finally</code>(일부 백엔드)</li>
+<li>비동기: <code>async fn</code>/<code>await</code>/<code>spawn</code>/<code>channel</code>/<code>select</code>/<code>is_done</code> (협조적 태스크, 4개 백엔드 의미론 parity)</li>
+<li>모듈: <code>use</code>(단일 파일 한정, 패키지 로딩은 후속)</li>
+</ul>
+<h3>4.2 백엔드 (5종)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>백엔드</th>
+<th>명령</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tree</td>
+<td><code>co run &lt;file&gt;</code></td>
+<td>전 기능 (try/catch, 메서드, 열거형 포함)</td>
+</tr>
+<tr>
+<td>bytecode</td>
+<td><code>co run &lt;file&gt; --backend bytecode</code></td>
+<td>스택 VM (힙 프레임 + mark-sweep GC)</td>
+</tr>
+<tr>
+<td>llvm</td>
+<td><code>co run &lt;file&gt; --backend llvm</code> / <code>co build --backend llvm</code></td>
+<td>네이티브 (Windows x64 전용)</td>
+</tr>
+<tr>
+<td>wasm</td>
+<td><code>co build --backend wasm</code></td>
+<td>WASM 모듈 생성 (WASI)</td>
+</tr>
+<tr>
+<td>c</td>
+<td><code>co build --backend c</code></td>
+<td>C11 트랜스파일</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 언어 프로파일 (UDL)</h3>
+<ul>
+<li>내장 프로파일: <code>english-rust</code>, <code>english-python</code>, <code>korean-rust</code>, <code>korean-python</code>, <code>spanish-kotlin</code>(도쿄도 파일)</li>
+<li><code>.dokdoprofile</code> 파일로 신규 프로파일 정의 (<code>co udl new &lt;natural&gt;-&lt;syntax&gt;</code>)</li>
+<li>프로파일 별칭 해석: 자연어 키워드/함수 이름 → canonical → runtime (tree/bytecode/llvm/c 공통)</li>
+<li>지원하지 않는 프로파일(<code>japanese</code>, <code>chinese</code>)은 <strong>명시적 에러</strong> 반환</li>
+</ul>
+<h3>4.4 CLI 명령 (33개)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>co run</code></td>
+<td>실행 (<code>--backend tree\|bytecode\|llvm</code>, <code>--release</code>)</td>
+</tr>
+<tr>
+<td><code>co check</code></td>
+<td>파싱 + 타입 체크</td>
+</tr>
+<tr>
+<td><code>co ast</code></td>
+<td>표준 AST 덤프 (<code>--normalize</code>)</td>
+</tr>
+<tr>
+<td><code>co mir</code></td>
+<td>MIR 덤프</td>
+</tr>
+<tr>
+<td><code>co build</code></td>
+<td>네이티브 컴파일 (<code>--backend c\|llvm\|wasm</code>, <code>--target</code>, <code>-O0..3</code>)</td>
+</tr>
+<tr>
+<td><code>co fmt</code></td>
+<td>포매터 (<code>--check</code>/<code>--write</code>)</td>
+</tr>
+<tr>
+<td><code>co lint</code></td>
+<td>린터 (co-lint 9규칙 + co-borrow 소유권 검사)</td>
+</tr>
+<tr>
+<td><code>co test</code></td>
+<td>테스트 실행 (<code>--filter</code>, <code>-v</code>)</td>
+</tr>
+<tr>
+<td><code>co repl</code></td>
+<td>REPL</td>
+</tr>
+<tr>
+<td><code>co lsp</code></td>
+<td>LSP 언어 서버 (stdio)</td>
+</tr>
+<tr>
+<td><code>co ai</code></td>
+<td>AI 코딩 지원 (MCP stdio 서버 / <code>context</code> / <code>tools</code>)</td>
+</tr>
+<tr>
+<td><code>co udl list\|new</code></td>
+<td>UDL 프로파일 관리</td>
+</tr>
+<tr>
+<td><code>co new</code></td>
+<td>새 프로젝트 생성</td>
+</tr>
+<tr>
+<td><code>co doctor</code></td>
+<td>툴체인 진단</td>
+</tr>
+<tr>
+<td><code>co add\|remove</code></td>
+<td>co.dokgo 의존성 관리</td>
+</tr>
+<tr>
+<td><code>co lock</code></td>
+<td>co.dokgo 스냅샷 → co.dokgo.lock</td>
+</tr>
+<tr>
+<td><code>co publish</code></td>
+<td>현재 프로젝트를 레지스트리에 게시</td>
+</tr>
+<tr>
+<td><code>co yank\|unyank</code></td>
+<td>레지스트리 버전 yank/해제</td>
+</tr>
+<tr>
+<td><code>co debug</code></td>
+<td>DAP 디버거 (stdio)</td>
+</tr>
+<tr>
+<td><code>co convert</code></td>
+<td>json/csv/python/rust/c/js ↔ Co 소스 양방향 근사 변환</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.5 GUI (Windows, Win32)</h3>
+<ul>
+<li><code>gui_*</code> 빌트인 (Win32 네이티브 컨트롤, tree/bytecode 공용)</li>
+<li>현재 Windows 전용 — 다른 OS는 명시적 오류</li>
+<li>LLVM/WASM/C 빌드는 GUI 미지원 (명시적 오류)</li>
+</ul>
+<h3>4.6 AI 코딩 지원 (MCP)</h3>
+<ul>
+<li><code>co ai serve</code> — MCP stdio 서버: <code>co_check</code>, <code>co_lint</code>, <code>co_format</code>, <code>co_ast</code>, <code>co_run</code>, <code>co_capabilities</code></li>
+<li><code>co ai context</code> — 에이전트 지침/설정 Markdown</li>
+<li><code>co ai tools</code> — MCP 도구 카탈로그 JSON</li>
+</ul>
+<h3>4.7 패키징 / 레지스트리</h3>
+<ul>
+<li><code>co.dokgo</code> 의존성 선언, <code>co.dokgo.lock</code> v2 스냅샷</li>
+<li>로컬·HTTP sparse 레지스트리, ed25519 인덱스 검증</li>
+<li><code>co publish</code>/<code>co yank</code>/<code>co unyank</code> (로컬 레지스트리)</li>
+</ul>
+<h3>4.8 바인딩</h3>
+<ul>
+<li><strong>C FFI</strong> (<code>co-ffi</code>) — iOS/SPM (<code>include/co_ffi.h</code>)</li>
+<li><strong>JNI</strong> (<code>co-jni</code>) — Android</li>
+<li><strong>WASM</strong> (<code>co-wasm</code>) — 브라우저 (<code>web/co.js</code>)</li>
+</ul>
+<hr>
+<h2 id="5-비기능-요구사항"><span class="sec-num">05</span>5. 비기능 요구사항</h2>
+<h3>5.1 성능</h3>
+<ul>
+<li>인터프리터/VM은 로컬 개발 루프(실행 ~10ms) 목표</li>
+<li>LLVM 백엔드는 <code>--release</code> 시 O2 최적화</li>
+<li>바이트코드 VM은 힙 프레임 스택으로 깊은 재귀 지원</li>
+</ul>
+<h3>5.2 플랫폼 / 이식성</h3>
+<ul>
+<li>기본 지원: <strong>Windows x64</strong> (LLVM 백엔드 포함)</li>
+<li>POSIX: tree/bytecode/wasm/c 백엔드 + <code>co-llvm</code> 제외 테스트</li>
+<li>GUI: Windows(Win32) 전용</li>
+<li>LLVM: Windows x64 전용 (POSIX 이식은 후속)</li>
+</ul>
+<h3>5.3 신뢰성 / 테스트</h3>
+<ul>
+<li>워크스페이스 1170 tests (unit + integration + 4백엔드 비교 회귀)</li>
+<li>CI: Windows 전체(<code>fmt</code>/<code>clippy</code>/<code>test --workspace</code>), Unix는 <code>co-cli</code> 제외</li>
+</ul>
+<h3>5.4 보안 / 안전성</h3>
+<ul>
+<li>ed25519 인덱스 검증 (레지스트리 게시물 무결성)</li>
+<li>미지원 프로파일 명시적 에러 (침묵 폴백 금지)</li>
+<li>백엔드 미지원 명령 명시적 오류 (침묵 폴백 금지)</li>
+</ul>
+<h3>5.5 사용성</h3>
+<ul>
+<li>CLI 출력은 사람이 읽기 좋은 한국어/영어 진단</li>
+<li>에이전트 친화적: MCP/LSP/DAP 프로토콜</li>
+</ul>
+<hr>
+<h2 id="6-범위-scope"><span class="sec-num">06</span>6. 범위 (Scope)</h2>
+<h3>6.1 포함 (In-scope)</h3>
+<ul>
+<li>5개 백엔드 의미론 통일 + 회귀 테스트</li>
+<li>UDL 프로파일 시스템 (내장 5종 + <code>.dokdoprofile</code> 확장)</li>
+<li>33개 CLI 명령, MCP/LSP/DAP 도구</li>
+<li>async/await 협조적 태스크 (4개 백엔드)</li>
+<li>컬렉션/수학/문자열/파일 IO 표준 빌트인 (~90종)</li>
+<li>Win32 GUI, C FFI/JNI/WASM 바인딩</li>
+<li>로컬·HTTP sparse 레지스트리</li>
+</ul>
+<h3>6.2 제외 (Out-of-scope, 후속)</h3>
+<ul>
+<li>전체 컴파일러의 Co 자기 호스팅 재작성 (현재 부트스트랩 프로토타입만)</li>
+<li>LLVM match/finally/복합 catch 완전 지원</li>
+<li>LLVM POSIX 이식</li>
+<li>파일/패키지 기반 모듈 로딩 (현재 <code>use</code>는 기록만, 해석은 후속)</li>
+<li>제약 기반 generic 추론 (현재 arity 체크)</li>
+<li>JIT/Native 프로파일의 동적 로딩</li>
+</ul>
+<hr>
+<h2 id="7-로드맵"><span class="sec-num">07</span>7. 로드맵</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>항목</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MVP</td>
+<td>5개 백엔드 + 5개 내장 프로파일 + 33개 CLI 명령</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>안정화</td>
+<td>의미론 통일 + 회귀 테스트 + GUI/async 완성</td>
+<td>✅ (2026-12)</td>
+</tr>
+<tr>
+<td>확장</td>
+<td>표준 빌트인 확대 (수학 배치 10종)</td>
+<td>✅ (진행)</td>
+</tr>
+<tr>
+<td>확장</td>
+<td>부트스트랩 프로토타입 (<code>examples/bootstrap_mini.dokdo</code>)</td>
+<td>✅ (진행)</td>
+</tr>
+<tr>
+<td>후속</td>
+<td>Co 자기 호스팅 본격 재작성</td>
+<td>🔲</td>
+</tr>
+<tr>
+<td>후속</td>
+<td>LLVM POSIX 이식</td>
+<td>🔲</td>
+</tr>
+<tr>
+<td>후속</td>
+<td>모듈 로딩/레지스트리 완성</td>
+<td>🔲</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="8-리스크"><span class="sec-num">08</span>8. 리스크</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>리스크</th>
+<th>영향</th>
+<th>완화</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLVM Windows x64 전용</td>
+<td>POSIX 사용자 제한</td>
+<td>POSIX 이식 계획 문서화</td>
+</tr>
+<tr>
+<td>모듈 로딩 미구현</td>
+<td>멀티 파일 프로젝트 제한</td>
+<td><code>.dokdoprofile</code> + <code>use</code> 경고 단계적 강화</td>
+</tr>
+<tr>
+<td>타입 추론 제한</td>
+<td>generic 추론 불가</td>
+<td>arity 체크 + 명시 어노테이션</td>
+</tr>
+<tr>
+<td>백엔드 수</td>
+<td>의미론 회귀</td>
+<td>4백엔드 비교 회귀 테스트 의무화</td>
+</tr>
+<tr>
+<td>자체 호스팅 미완성</td>
+<td>Co 자기 개발 불가</td>
+<td>부트스트랩 프로토타입 + 단계적 전환</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="9-부록"><span class="sec-num">09</span>9. 부록</h2>
+<ul>
+<li>설계 상세: <code>docs/SDD.md</code></li>
+<li>감사 결과: <code>docs/worklog/findings.md</code></li>
+<li>TODO: <code>docs/worklog/TODO.md</code></li>
+<li>백엔드 의미론 통일: <code>README.md</code> "감사 수정 내역"</li>
+</ul>
+  <div class="footnote">
+    이 문서는 <code>docs/PRD.md</code> 의 렌더링 버전입니다. Markdown 원문을 수정하면 HTML도 다시 생성해야 합니다.<br>
+    Co lang — 범용 다국어·다중문법 프로그래밍 언어 플랫폼
+  </div>
+</main>
+<script>
+const t = document.getElementById('navToggle');
+const s = document.getElementById('sidebar');
+if (t && s) {
+  t.addEventListener('click', () => s.classList.toggle('open'));
+  s.querySelectorAll('a').forEach(a => a.addEventListener('click', () => s.classList.remove('open')));
+}
+</script>
+</body>
+</html>

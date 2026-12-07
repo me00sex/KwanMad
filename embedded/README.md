@@ -1,7 +1,7 @@
-# KO Lang — Embedded Targets (ko-runtime-embedded)
+# Co lang — Embedded Targets (co-runtime-embedded)
 
-no_std, no-alloc, no-GC runtime for embedded KO programs
-(KO_Lang_제작계획.md §6.1.5: `runtime { mode = "native", gc = false,
+no_std, no-alloc, no-GC runtime for embedded Co programs
+(CO_Lang_제작계획.md §6.1.5: `runtime { mode = "native", gc = false,
 allocator = "none" }`, `memory { model = "static" }`).
 
 ## Target triples
@@ -29,7 +29,7 @@ rustup target add riscv32imc-esp-espidf thumbv7em-none-eabihf riscv64gc-unknown-
 Build for device (no std, no alloc):
 
 ```bash
-cargo build -p ko-runtime-embedded \
+cargo build -p co-runtime-embedded \
     --target thumbv7em-none-eabihf --no-default-features --release
 ```
 
@@ -43,17 +43,17 @@ cargo build -p ko-runtime-embedded \
 * Output hooks — `set_print_int_hook` / `set_print_str_hook` (`fn` pointers,
   no captures). Defaults are no-ops so the runtime links before any platform
   layer exists.
-* `format_int_into` — alloc-free i64 formatting used by `ko_rt_print_int`.
+* `format_int_into` — alloc-free i64 formatting used by `co_rt_print_int`.
 
 ## What a platform crate must provide
 
-A `ko-rt-<board>` companion crate (or `main.rs` in an app crate) that:
+A `co-rt-<board>` companion crate (or `main.rs` in an app crate) that:
 
 1. **Panic handler** — one `#[panic_handler]` for the whole binary. Enable
-   `ko-runtime-embedded`'s `panic-handler` feature only if nothing else
+   `co-runtime-embedded`'s `panic-handler` feature only if nothing else
    provides it (cortex-m-rt + `panic-halt`, esp-backtrace, etc. each install
    their own).
-2. **Output hooks** — route KO `print` to the console:
+2. **Output hooks** — route Co `print` to the console:
    * ESP-IDF: UART0 via `esp-idf-sys::uart_write_bytes`, or `println!` from
      `esp-println` wrapped in a `fn(&[u8])`.
    * STM32: `cortex-m` + HAL (`stm32f4xx-hal::serial`) — a `fn(&[u8])` that
@@ -71,7 +71,7 @@ A `ko-rt-<board>` companion crate (or `main.rs` in an app crate) that:
        let mut rt = EmbeddedRuntime::new();
        rt.set_print_int_hook(uart_print_int);
        rt.set_print_str_hook(uart_print_str);
-       // run the compiled KO program against rt…
+       // run the compiled Co program against rt…
        loop { cortex_m::asm::wfi(); }
    }
    ```
@@ -84,21 +84,21 @@ A `ko-rt-<board>` companion crate (or `main.rs` in an app crate) that:
 
 ## Program model on device
 
-KO source is **not** parsed on-device (no heap for the AST). The flow is:
+Co source is **not** parsed on-device (no heap for the AST). The flow is:
 
 ```text
-host:  ko build --target embedded <file.ko>   (future; lowers KO to slot ops)
-device: ko-runtime-embedded executes the emitted slot-op program
+host:  co build --target embedded <file.dokdo>   (future; lowers Co to slot ops)
+device: co-runtime-embedded executes the emitted slot-op program
         against EmbeddedRuntime's static Slot memory.
 ```
 
 Until the slot-op lowering lands, the runtime is exercised by Rust tests
-(`cargo test -p ko-runtime-embedded`) that drive `Slot` arithmetic and the
+(`cargo test -p co-runtime-embedded`) that drive `Slot` arithmetic and the
 hooks directly — which is exactly the surface the lowering will target.
 
 ## CI notes
 
 * Device triples are not installed on all hosts; gate them behind a job
   step (`rustup target add …` first). The host test run
-  (`cargo test -p ko-runtime-embedded`) uses default features (`std`) and
+  (`cargo test -p co-runtime-embedded`) uses default features (`std`) and
   needs nothing special.
